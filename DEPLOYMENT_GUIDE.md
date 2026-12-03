@@ -333,8 +333,8 @@ sha256sum data/datasheets/*/*.pdf    # compare with the same command on your lap
 
 Then, in **step 8**, create the Knowledge collection(s) from `data/datasheets/sensors` and
 `data/datasheets/instruments` (+ `INDEX.md`). In **step 10**, the MCP container mounts
-`./data/datasheets` read-only. Change the MCP code from `DATA.iterdir()` to `DATA.rglob("*.pdf")`
-because of the sub-folders.
+`./data/datasheets` read-only; its `_docs()` uses `DATA.rglob("*.pdf")` so it finds the PDFs
+inside the sub-folders.
 
 ## 5. Docker Compose stack
 
@@ -550,19 +550,37 @@ pypdf
 uvicorn
 ```
 
-`mcp/server.py` (skeleton):
+`mcp/specs.json` (already in the project, 126 specs for 12 components) holds the curated values
+behind `get_spec` and `compare_sensors`. Each entry has `parameter`, `value`, numeric
+`min`/`typ`/`max` + `unit`, `condition`, `file` and `page`, and each was checked against the cited
+page on 2026-12-03. Where a datasheet contradicts itself, both values are kept (e.g. AM2302
+supply voltage: 3.3–5.5 V on p. 1 vs 3.3/5/6 V on p. 5). TMP006 has no entries on purpose
+(only its user guide is in the corpus). To add a value, add an entry with its page number. If
+it is a new parameter name, also add it to `PARAM_ALIASES` in `server.py`.
+
+`mcp/server.py`:
 
 ```python
-import os, pathlib
+import json, os, pathlib, re
 from mcp.server.fastmcp import FastMCP
 from pypdf import PdfReader
 
 DATA = pathlib.Path("/data")
+RAG_TEXT = DATA / "rag_text"             # cleaned text for PDFs pypdf can't read (step 4.5)
 mcp = FastMCP("Datasheets", stateless_http=True, json_response=True,
               host="0.0.0.0", port=8000)
 
 def _docs():
-    return sorted(p for p in DATA.iterdir() if p.suffix.lower() == ".pdf")
+    return sorted(DATA.rglob("*.pdf"))   # recurses into sensors/ and instruments/
+
+def _pages(pdf: pathlib.Path) -> list[str]:
+    """Page texts of a datasheet: the cleaned rag_text/<stem>.md if it exists
+    (pages separated by '---' lines, so page numbers still match the PDF), else pypdf."""
+    fixed = RAG_TEXT / f"{pdf.stem}.md"
+    if fixed.exists():
+        pages = fixed.read_text(encoding="utf-8").split("\n---\n")
+        return [p for p in pages if p.strip()]   # drop the empty part after the last page break
+    return [page.extract_text() or "" for page in PdfReader(pdf).pages]
 
 @mcp.tool()
 def list_components() -> list[dict]:
@@ -576,8 +594,7 @@ def search_datasheet(component: str, query: str, max_hits: int = 5) -> list[dict
     for p in _docs():
         if component.lower() not in p.name.lower():
             continue
-        for i, page in enumerate(PdfReader(p).pages, 1):
-            text = page.extract_text() or ""
+        for i, text in enumerate(_pages(p), 1):
             idx = text.lower().find(query.lower())
             if idx >= 0:
                 hits.append({"file": p.name, "page": i, "snippet": text[max(0, idx-200): idx+400]})
@@ -585,8 +602,109 @@ def search_datasheet(component: str, query: str, max_hits: int = 5) -> list[dict
                 return hits
     return hits
 
-# TODO: get_spec(component, parameter) backed by a small curated specs.json (min/typ/max/unit/page)
-# TODO: compare_sensors(components: list[str], parameter: str)
+# ---------- curated specs (mcp/specs.json, values checked against the cited pages) ----------
+SPECS = json.loads(pathlib.Path(__file__).with_name("specs.json").read_text(encoding="utf-8"))["components"]
+
+PARAM_ALIASES = {   # what users/LLMs type -> canonical parameter names used in specs.json
+    "supply_voltage": ["vdd", "vcc", "voltage", "supply", "power supply", "operating voltage"],
+    "supply_current": ["current", "consumption", "current consumption", "power consumption", "idd"],
+    "temperature_range": ["temperature range", "operating temperature", "temp range"],
+    "temperature_accuracy": ["temperature accuracy", "temp accuracy"],
+    "temperature_resolution": ["resolution", "temperature resolution"],
+    "humidity_range": ["humidity range", "rh range"],
+    "humidity_accuracy": ["humidity accuracy", "rh accuracy"],
+    "humidity_resolution": ["humidity resolution", "rh resolution"],
+    "pressure_range": ["pressure range", "measurement range"],
+    "pressure_accuracy": ["pressure accuracy", "absolute accuracy", "absolute pressure accuracy"],
+    "pressure_accuracy_relative": ["relative accuracy", "relative pressure accuracy"],
+    "i2c_address": ["address", "i2c address", "slave address"],
+    "interface": ["bus", "protocol", "communication"],
+    "conversion_time": ["conversion time", "measuring time", "measurement time"],
+    "sampling_period": ["sampling period", "read interval", "sampling interval"],
+    "startup_time": ["startup time", "power up time"],
+    "cable_length": ["cable length", "wire length", "transmission distance"],
+    "altitude_resolution": ["altitude resolution"],
+    "bandwidth": ["analog bandwidth"],
+    "sample_rate": ["sampling rate", "sample rate"],
+    "memory_depth": ["record length", "memory", "memory depth"],
+    "input_impedance": ["impedance", "input impedance"],
+    "vertical_sensitivity": ["volts/div", "vertical sensitivity", "vertical range"],
+    "adc_resolution": ["adc", "adc resolution", "vertical resolution"],
+    "max_input_voltage": ["maximum input voltage", "max input", "input voltage"],
+}
+TO_COMMON_UNIT = {"kPa": ("hPa", 10), "hPa": ("hPa", 1),
+                  "nA": ("µA", 0.001), "µA": ("µA", 1), "mA": ("µA", 1000)}
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+def _component(name: str) -> str | None:
+    """Canonical component name for a part number or alias ('DHT22' -> 'AM2302')."""
+    q = _norm(name)
+    keys = [(c, _norm(k)) for c, v in SPECS.items() for k in [c, *v["aliases"]]]
+    for c, k in keys:
+        if q == k:
+            return c
+    for c, k in keys:                       # 'MAX31855KASA+' or 'BMP280 module' still match
+        if len(k) >= 4 and (k in q or q in k):
+            return c
+    return None
+
+def _parameters(parameter: str) -> set[str]:
+    """Canonical parameter names matching what was asked ('accuracy' -> every *_accuracy)."""
+    q = _norm(parameter)
+    exact = {p for p, al in PARAM_ALIASES.items() if q == _norm(p) or q in map(_norm, al)}
+    if exact:
+        return exact
+    return {p for p, al in PARAM_ALIASES.items()
+            if q and (q in _norm(p) or any(q in _norm(a) for a in al))}
+
+@mcp.tool()
+def get_spec(component: str, parameter: str) -> dict:
+    """Get a verified specification of one component, with datasheet file and page.
+    component: part number or alias (e.g. 'BMP280', 'DHT22', 'DS1102E').
+    parameter: e.g. 'supply_voltage', 'temperature_accuracy', 'pressure_range', 'i2c_address',
+    'conversion_time' (free text like 'voltage' or 'accuracy' also works).
+    Several entries can come back (different conditions or documents): report all of them with
+    their conditions. min/typ/max are numbers in 'unit'; 'pm': true means they are ± tolerances.
+    If source is 'search', there is no curated value: quote the snippet and say it is unverified."""
+    name = _component(component)
+    if name is None:
+        return {"error": f"unknown component '{component}'", "known_components": sorted(SPECS)}
+    comp = SPECS[name]
+    extra = {"note": comp["note"]} if "note" in comp else {}
+    wanted = _parameters(parameter)
+    rows = [s for s in comp["specs"] if s["parameter"] in wanted]
+    if rows:
+        return {"component": name, "source": "curated", "specs": rows, **extra}
+    return {"component": name, "source": "search",
+            "available_parameters": sorted({s["parameter"] for s in comp["specs"]}),
+            "hits": search_datasheet(name, parameter.replace("_", " "), max_hits=3), **extra}
+
+@mcp.tool()
+def compare_sensors(parameter: str, components: list[str] | None = None) -> dict:
+    """Compare one parameter across several components (e.g. ['BMP180', 'BMP280', 'MPL3115A2'],
+    'pressure_accuracy'). Leave components empty to compare every part that has the parameter
+    (e.g. 'humidity_accuracy' across all humidity sensors). Only curated values are compared;
+    parts without one are listed in 'missing'. When units differ (hPa vs kPa, nA/µA/mA),
+    each row also gets 'common' values in a shared unit."""
+    names = components or [c for c, v in SPECS.items()
+                           if any(s["parameter"] in _parameters(parameter) for s in v["specs"])]
+    rows, missing = [], []
+    for c in names:
+        r = get_spec(c, parameter)
+        if r.get("source") == "curated":
+            rows += [{"component": r["component"], **s} for s in r["specs"]]
+        else:
+            missing.append({"component": c, "reason": r.get("note") or r.get("error")
+                            or "no curated value (use search_datasheet)"})
+    if len({row["unit"] for row in rows}) > 1:
+        for row in rows:
+            if row["unit"] in TO_COMMON_UNIT:
+                unit, f = TO_COMMON_UNIT[row["unit"]]
+                row["common"] = {k: round(row[k] * f, 6) for k in ("min", "typ", "max")
+                                 if row[k] is not None} | {"unit": unit}
+    return {"parameter": parameter, "rows": rows, "missing": missing}
 
 if __name__ == "__main__":
     mcp.run(transport="streamable-http")
@@ -603,7 +721,7 @@ FROM python:3.11-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY server.py .
+COPY server.py specs.json ./
 CMD ["python", "server.py"]
 ```
 

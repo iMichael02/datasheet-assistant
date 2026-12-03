@@ -1,0 +1,56 @@
+services:
+    ollama:
+        image: ollama/ollama:latest
+        container_name: ollama
+        restart: unless-stopped
+        volumes: [ollama:/root/.ollama, ./modelfiles:/modelfiles:ro]
+        environment:
+            - OLLAMA_KEEP_ALIVE=30m # avoid 5-min unload seen in Lab 2
+            # - OLLAMA_DEBUG=1               # turn on when debugging (Lab 2)
+
+    open-webui:
+        image: backplane/open-webui:0 # cached mirror of ghcr.io/open-webui/open-webui (Lab 1)
+        container_name: open-webui
+        restart: unless-stopped
+        depends_on: [ollama]
+        volumes: [open-webui:/app/backend/data]
+        environment:
+            - OLLAMA_BASE_URL=http://ollama:11434
+            - WEBUI_URL=${PUBLIC_URL}
+            - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+            - ENABLE_SIGNUP=false # after you create the admin account
+        # extra_hosts: ["host.docker.internal:host-gateway"]   # only for native Ollama, option 3(a)
+
+    n8n:
+        image: docker.n8n.io/n8nio/n8n
+        container_name: n8n
+        restart: unless-stopped
+        volumes: [n8n_data:/home/node/.n8n]
+        environment:
+            - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+            - N8N_RUNNERS_ENABLED=true
+            - N8N_PROXY_HOPS=1
+            - N8N_PATH=/n8n/
+            - N8N_EDITOR_BASE_URL=${PUBLIC_URL}/n8n/
+            - WEBHOOK_URL=${PUBLIC_URL}/n8n/
+            - GENERIC_TIMEZONE=Europe/Paris
+
+    datasheet-mcp:
+        build: ./mcp
+        container_name: datasheet-mcp
+        restart: unless-stopped
+        volumes: [./data/datasheets:/data:ro]
+        environment:
+            - MCP_API_KEY=${MCP_API_KEY}
+            - MCP_ALLOWED_HOSTS=datasheet-mcp:8000
+        # no "ports:" on purpose: only reachable inside the Docker network
+
+    nginx:
+        image: nginx:stable
+        container_name: nginx
+        restart: unless-stopped
+        ports: ["80:80"]
+        volumes: [./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro]
+        depends_on: [open-webui, n8n]
+
+volumes: { ollama: {}, open-webui: {}, n8n_data: {} }

@@ -1,0 +1,1550 @@
+{
+ "_about": "Curated specs for the MCP get_spec/compare_sensors tools. Values hand-checked against the datasheet pages on 2026-12-03. min/typ/max are numbers in 'unit'; 'pm': true means they are ± tolerances. 'value' is the human-readable form.",
+ "components": {
+  "AM2302": {
+   "aliases": [
+    "DHT22",
+    "AM2302/DHT22"
+   ],
+   "type": "humidity+temperature sensor",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "3.3–5.5 V DC",
+     "min": 3.3,
+     "typ": null,
+     "max": 5.5,
+     "unit": "V",
+     "condition": "Technical specification",
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "supply_voltage",
+     "value": "3.3 / 5 / 6 V (min/typ/max)",
+     "min": 3.3,
+     "typ": 5,
+     "max": 6,
+     "unit": "V",
+     "condition": "Electrical characteristics table, DC",
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 5,
+     "note": "Disagrees with the 3.3–5.5 V on page 1; stay within 3.3–5.5 V"
+    },
+    {
+     "parameter": "supply_current",
+     "value": "1 … 1.5 mA while measuring",
+     "min": 1,
+     "typ": null,
+     "max": 1.5,
+     "unit": "mA",
+     "condition": "Measuring",
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "supply_current",
+     "value": "40 … 50 µA in stand-by",
+     "min": 40,
+     "typ": null,
+     "max": 50,
+     "unit": "µA",
+     "condition": "Stand-by",
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "humidity_range",
+     "value": "0–100 %RH",
+     "min": 0,
+     "typ": null,
+     "max": 100,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to 80 °C",
+     "min": -40,
+     "typ": null,
+     "max": 80,
+     "unit": "°C",
+     "condition": "Operating range",
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±2 %RH (max ±5 %RH)",
+     "min": null,
+     "typ": 2,
+     "max": 5,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.5 °C",
+     "min": null,
+     "typ": 0.5,
+     "max": null,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "humidity_resolution",
+     "value": "0.1 %RH",
+     "min": null,
+     "typ": 0.1,
+     "max": null,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "temperature_resolution",
+     "value": "0.1 °C",
+     "min": null,
+     "typ": 0.1,
+     "max": null,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "sampling_period",
+     "value": "2 s",
+     "min": null,
+     "typ": 2,
+     "max": null,
+     "unit": "s",
+     "condition": "Collecting period",
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 5,
+     "note": "Page 3: the interval between two reads must be > 2 s"
+    },
+    {
+     "parameter": "interface",
+     "value": "Aosong single-wire bus (1-wire)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "note": "Not Dallas 1-Wire: cannot share a DS18B20 bus"
+    },
+    {
+     "parameter": "cable_length",
+     "value": "up to 100 m",
+     "min": null,
+     "typ": null,
+     "max": 100,
+     "unit": "m",
+     "condition": null,
+     "file": "sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf",
+     "page": 1
+    }
+   ]
+  },
+  "AM2303": {
+   "aliases": [],
+   "type": "humidity+temperature sensor",
+   "note": "Two AM2303 documents in the corpus disagree (supply, T range, T accuracy, cable length); each entry cites its file",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "3.3–5.5 V DC",
+     "min": 3.3,
+     "typ": null,
+     "max": 5.5,
+     "unit": "V",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "supply_voltage",
+     "value": "3.3–6 V DC",
+     "min": 3.3,
+     "typ": null,
+     "max": 6,
+     "unit": "V",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_module_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "humidity_range",
+     "value": "0–100 %RH",
+     "min": 0,
+     "typ": null,
+     "max": 100,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "humidity_range",
+     "value": "0–100 %RH",
+     "min": 0,
+     "typ": null,
+     "max": 100,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_module_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to 100 °C",
+     "min": -40,
+     "typ": null,
+     "max": 100,
+     "unit": "°C",
+     "condition": "Operating range",
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to 125 °C",
+     "min": -40,
+     "typ": null,
+     "max": 125,
+     "unit": "°C",
+     "condition": "Measuring range",
+     "file": "sensors/Aosong_AM2303_module_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±2 %RH (max ±5 %RH)",
+     "min": null,
+     "typ": 2,
+     "max": 5,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±2 %RH (max ±5 %RH)",
+     "min": null,
+     "typ": 2,
+     "max": 5,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_module_datasheet.pdf",
+     "page": 2,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.3 °C",
+     "min": null,
+     "typ": 0.3,
+     "max": null,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true,
+     "note": "Temperature measured by an internal DS18B20"
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.2 °C",
+     "min": null,
+     "typ": 0.2,
+     "max": null,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_module_datasheet.pdf",
+     "page": 2,
+     "pm": true,
+     "note": "Temperature measured by an internal DS18B20"
+    },
+    {
+     "parameter": "humidity_resolution",
+     "value": "0.1 %RH",
+     "min": null,
+     "typ": 0.1,
+     "max": null,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "temperature_resolution",
+     "value": "0.1 °C",
+     "min": null,
+     "typ": 0.1,
+     "max": null,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "sampling_period",
+     "value": "average 2 s",
+     "min": null,
+     "typ": 2,
+     "max": null,
+     "unit": "s",
+     "condition": "Sensing period",
+     "file": "sensors/Aosong_AM2303_module_datasheet.pdf",
+     "page": 2
+    },
+    {
+     "parameter": "interface",
+     "value": "Aosong single-wire bus (1-wire)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "note": "Not Dallas 1-Wire"
+    },
+    {
+     "parameter": "cable_length",
+     "value": "up to 100 m",
+     "min": null,
+     "typ": null,
+     "max": 100,
+     "unit": "m",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "cable_length",
+     "value": "up to 20 m",
+     "min": null,
+     "typ": null,
+     "max": 20,
+     "unit": "m",
+     "condition": null,
+     "file": "sensors/Aosong_AM2303_module_datasheet.pdf",
+     "page": 1
+    }
+   ]
+  },
+  "BMP180": {
+   "aliases": [
+    "BMP085 successor"
+   ],
+   "type": "barometric pressure sensor",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "VDD 1.8 / 2.5 / 3.6 V",
+     "min": 1.8,
+     "typ": 2.5,
+     "max": 3.6,
+     "unit": "V",
+     "condition": "VDD (ripple max. 50 mVpp)",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "supply_voltage",
+     "value": "VDDIO 1.62 / 2.5 / 3.6 V",
+     "min": 1.62,
+     "typ": 2.5,
+     "max": 3.6,
+     "unit": "V",
+     "condition": "VDDIO",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "supply_current",
+     "value": "5 µA at 1 sample/s (standard mode)",
+     "min": null,
+     "typ": 5,
+     "max": null,
+     "unit": "µA",
+     "condition": "1 sample/s, 25 °C, standard mode",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6,
+     "note": "Ultra-low-power 3 µA, high-res 7 µA, ultra-high-res 12 µA"
+    },
+    {
+     "parameter": "pressure_range",
+     "value": "300–1100 hPa (+9000 to −500 m)",
+     "min": 300,
+     "typ": null,
+     "max": 1100,
+     "unit": "hPa",
+     "condition": null,
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "pressure_accuracy",
+     "value": "−4.0 / −1.0 / +2.0 hPa",
+     "min": -4.0,
+     "typ": -1.0,
+     "max": 2.0,
+     "unit": "hPa",
+     "condition": "Absolute, VDD = 3.3 V, 300…1100 hPa, 0…+65 °C",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "pressure_accuracy",
+     "value": "−6.0 / −1.0 / +4.5 hPa",
+     "min": -6.0,
+     "typ": -1.0,
+     "max": 4.5,
+     "unit": "hPa",
+     "condition": "Absolute, VDD = 3.3 V, 300…1100 hPa, −20…0 °C",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "pressure_accuracy_relative",
+     "value": "±0.12 hPa (≈ ±1 m)",
+     "min": null,
+     "typ": 0.12,
+     "max": null,
+     "unit": "hPa",
+     "condition": "VDD = 3.3 V, 950…1050 hPa @ 25 °C",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "−1.5 / ±0.5 / +1.5 °C",
+     "min": -1.5,
+     "typ": 0.5,
+     "max": 1.5,
+     "unit": "°C",
+     "condition": "VDD = 3.3 V, @ 25 °C",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6,
+     "note": "typ is ±"
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "−2.0 / ±1.0 / +2.0 °C",
+     "min": -2.0,
+     "typ": 1.0,
+     "max": 2.0,
+     "unit": "°C",
+     "condition": "VDD = 3.3 V, 0…+65 °C",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6,
+     "note": "typ is ±"
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to +85 °C (full accuracy 0…+65 °C)",
+     "min": -40,
+     "typ": null,
+     "max": 85,
+     "unit": "°C",
+     "condition": "Operational",
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "interface",
+     "value": "I²C",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 2
+    },
+    {
+     "parameter": "i2c_address",
+     "value": "0x77 (write 0xEE / read 0xEF)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Bosch_BMP180_pressure_datasheet.pdf",
+     "page": 20,
+     "note": "Clashes with BMP280 when its SDO is tied to VDDIO"
+    }
+   ]
+  },
+  "BMP280": {
+   "aliases": [
+    "BMP180 successor"
+   ],
+   "type": "barometric pressure sensor",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "VDD 1.71 / 1.8 / 3.6 V",
+     "min": 1.71,
+     "typ": 1.8,
+     "max": 3.6,
+     "unit": "V",
+     "condition": "VDD (ripple max. 50 mVpp)",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 7
+    },
+    {
+     "parameter": "supply_voltage",
+     "value": "VDDIO 1.2 / 1.8 / 3.6 V",
+     "min": 1.2,
+     "typ": 1.8,
+     "max": 3.6,
+     "unit": "V",
+     "condition": "VDDIO",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 7
+    },
+    {
+     "parameter": "supply_current",
+     "value": "2.7 µA @ 1 Hz",
+     "min": null,
+     "typ": 2.7,
+     "max": null,
+     "unit": "µA",
+     "condition": "1 Hz sampling rate",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 2
+    },
+    {
+     "parameter": "pressure_range",
+     "value": "300–1100 hPa (+9000 to −500 m)",
+     "min": 300,
+     "typ": null,
+     "max": 1100,
+     "unit": "hPa",
+     "condition": "Full accuracy",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 7
+    },
+    {
+     "parameter": "pressure_accuracy",
+     "value": "±1.0 hPa",
+     "min": null,
+     "typ": 1.0,
+     "max": null,
+     "unit": "hPa",
+     "condition": "Absolute, 300…1100 hPa, 0…65 °C",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 8,
+     "pm": true
+    },
+    {
+     "parameter": "pressure_accuracy",
+     "value": "±1.7 hPa",
+     "min": null,
+     "typ": 1.7,
+     "max": null,
+     "unit": "hPa",
+     "condition": "Absolute, 300…1100 hPa, −20…0 °C",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 8,
+     "pm": true
+    },
+    {
+     "parameter": "pressure_accuracy_relative",
+     "value": "±0.12 hPa (≈ ±1 m)",
+     "min": null,
+     "typ": 0.12,
+     "max": null,
+     "unit": "hPa",
+     "condition": "VDD = 3.3 V, 700…900 hPa, 25…40 °C",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 7,
+     "pm": true,
+     "note": "Page 2 states the same for 950…1050 hPa @ 25 °C"
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.5 °C",
+     "min": null,
+     "typ": 0.5,
+     "max": null,
+     "unit": "°C",
+     "condition": "@ 25 °C",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 8,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±1.0 °C",
+     "min": null,
+     "typ": 1.0,
+     "max": null,
+     "unit": "°C",
+     "condition": "0…+65 °C",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 8,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to +85 °C (full accuracy 0…+65 °C)",
+     "min": -40,
+     "typ": 25,
+     "max": 85,
+     "unit": "°C",
+     "condition": "Operational",
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 7
+    },
+    {
+     "parameter": "interface",
+     "value": "I²C (up to 3.4 MHz), SPI 3/4-wire (up to 10 MHz)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 2
+    },
+    {
+     "parameter": "i2c_address",
+     "value": "0x76 (SDO → GND) or 0x77 (SDO → VDDIO)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Bosch_BMP280_pressure_datasheet.pdf",
+     "page": 28
+    }
+   ]
+  },
+  "MPL3115A2": {
+   "aliases": [
+    "Xtrinsic MPL3115A2",
+    "MPL3115"
+   ],
+   "type": "altimeter / barometric pressure sensor",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "VDD 1.95 / 2.5 / 3.6 V",
+     "min": 1.95,
+     "typ": 2.5,
+     "max": 3.6,
+     "unit": "V",
+     "condition": "VDD",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "supply_voltage",
+     "value": "VDDIO 1.62 / 1.8 / 3.6 V",
+     "min": 1.62,
+     "typ": 1.8,
+     "max": 3.6,
+     "unit": "V",
+     "condition": "VDDIO",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "pressure_range",
+     "value": "50–110 kPa (calibrated)",
+     "min": 50,
+     "typ": null,
+     "max": 110,
+     "unit": "kPa",
+     "condition": "Calibrated range",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 5,
+     "note": "Operational range 20–110 kPa"
+    },
+    {
+     "parameter": "pressure_accuracy",
+     "value": "±0.4 kPa",
+     "min": -0.4,
+     "typ": null,
+     "max": 0.4,
+     "unit": "kPa",
+     "condition": "Absolute, 50–110 kPa, 0…50 °C (typ ±0.4 over −10…70 °C)",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "pressure_accuracy_relative",
+     "value": "±0.05 kPa",
+     "min": null,
+     "typ": 0.05,
+     "max": null,
+     "unit": "kPa",
+     "condition": "Pressure change 70–110 kPa at constant T in −10…50 °C",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 5,
+     "pm": true
+    },
+    {
+     "parameter": "pressure_accuracy_relative",
+     "value": "±0.1 kPa",
+     "min": null,
+     "typ": 0.1,
+     "max": null,
+     "unit": "kPa",
+     "condition": "T change −10…50 °C at constant P in 50–110 kPa",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 5,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±1 °C",
+     "min": null,
+     "typ": 1,
+     "max": null,
+     "unit": "°C",
+     "condition": "@ 25 °C",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 5,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±3 °C",
+     "min": null,
+     "typ": 3,
+     "max": null,
+     "unit": "°C",
+     "condition": "Over temperature range",
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 5,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to +85 °C",
+     "min": -40,
+     "typ": null,
+     "max": 85,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "altitude_resolution",
+     "value": "down to 0.1 m",
+     "min": null,
+     "typ": 0.1,
+     "max": null,
+     "unit": "m",
+     "condition": null,
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "interface",
+     "value": "I²C",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "i2c_address",
+     "value": "0x60 (write 0xC0 / read 0xC1)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/NXP_MPL3115A2_altimeter_datasheet.pdf",
+     "page": 6
+    }
+   ]
+  },
+  "DS18B20": {
+   "aliases": [
+    "Dallas DS18B20"
+   ],
+   "type": "digital thermometer",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "+3.0 to +5.5 V",
+     "min": 3.0,
+     "typ": null,
+     "max": 5.5,
+     "unit": "V",
+     "condition": "Local power",
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 19,
+     "note": "Parasite power from the data line also possible (pull-up 3.0–5.5 V)"
+    },
+    {
+     "parameter": "supply_current",
+     "value": "1 … 1.5 mA active (VDD = 5 V); standby 750 … 1000 nA",
+     "min": null,
+     "typ": 1,
+     "max": 1.5,
+     "unit": "mA",
+     "condition": "Active, VDD = 5 V",
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 19
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−55 to +125 °C",
+     "min": -55,
+     "typ": null,
+     "max": 125,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 19
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.5 °C",
+     "min": null,
+     "typ": 0.5,
+     "max": null,
+     "unit": "°C",
+     "condition": "−10…+85 °C",
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 19,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±2 °C",
+     "min": null,
+     "typ": 2,
+     "max": null,
+     "unit": "°C",
+     "condition": "−55…+125 °C",
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 19,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_resolution",
+     "value": "9 to 12 bits (user selectable)",
+     "min": 9,
+     "typ": null,
+     "max": 12,
+     "unit": "bit",
+     "condition": null,
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "conversion_time",
+     "value": "750 ms max at 12 bits (375 / 187.5 / 93.75 ms at 11 / 10 / 9 bits)",
+     "min": null,
+     "typ": null,
+     "max": 750,
+     "unit": "ms",
+     "condition": "12-bit resolution",
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 8
+    },
+    {
+     "parameter": "interface",
+     "value": "Dallas 1-Wire (64-bit unique serial code)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Maxim_DS18B20_temperature_datasheet.pdf",
+     "page": 1
+    }
+   ]
+  },
+  "MAX31855": {
+   "aliases": [
+    "MAX31855K"
+   ],
+   "type": "thermocouple-to-digital converter",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "3.0 / 3.3 / 3.6 V",
+     "min": 3.0,
+     "typ": 3.3,
+     "max": 3.6,
+     "unit": "V",
+     "condition": null,
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 2,
+     "note": "Absolute maximum 4.0 V (page 2)"
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−270 to +1800 °C thermocouple reading (depends on type)",
+     "min": -270,
+     "typ": null,
+     "max": 1800,
+     "unit": "°C",
+     "condition": "Thermocouple",
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to +125 °C",
+     "min": -40,
+     "typ": null,
+     "max": 125,
+     "unit": "°C",
+     "condition": "IC operating temperature",
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 2
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±2 °C",
+     "min": -2,
+     "typ": null,
+     "max": 2,
+     "unit": "°C",
+     "condition": "MAX31855K, thermocouple −200…+700 °C, TA −20…+85 °C",
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±4 °C",
+     "min": -4,
+     "typ": null,
+     "max": 4,
+     "unit": "°C",
+     "condition": "MAX31855K, thermocouple +700…+1350 °C, TA −20…+85 °C",
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±6 °C",
+     "min": -6,
+     "typ": null,
+     "max": 6,
+     "unit": "°C",
+     "condition": "MAX31855K, thermocouple −270…+1372 °C, TA −40…+125 °C",
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "temperature_resolution",
+     "value": "0.25 °C (thermocouple, 14-bit); 0.0625 °C (cold junction)",
+     "min": null,
+     "typ": 0.25,
+     "max": null,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 4
+    },
+    {
+     "parameter": "conversion_time",
+     "value": "typ 70 ms, max 100 ms",
+     "min": null,
+     "typ": 70,
+     "max": 100,
+     "unit": "ms",
+     "condition": null,
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 4
+    },
+    {
+     "parameter": "interface",
+     "value": "SPI-compatible, read-only",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Maxim_MAX31855_thermocouple_datasheet.pdf",
+     "page": 1
+    }
+   ]
+  },
+  "HTU21D": {
+   "aliases": [
+    "HTU21DF",
+    "HTU21D(F)"
+   ],
+   "type": "humidity+temperature sensor",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "1.5 / 3.0 / 3.6 V",
+     "min": 1.5,
+     "typ": 3.0,
+     "max": 3.6,
+     "unit": "V",
+     "condition": null,
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 3,
+     "note": "Peak 3.8 V (absolute maximum, page 2)"
+    },
+    {
+     "parameter": "supply_current",
+     "value": "measuring 300 / 450 / 500 µA; sleep 0.02 … 0.14 µA",
+     "min": 300,
+     "typ": 450,
+     "max": 500,
+     "unit": "µA",
+     "condition": "Measuring",
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "humidity_range",
+     "value": "0–100 %RH",
+     "min": 0,
+     "typ": null,
+     "max": 100,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 2
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "typ ±2 %RH",
+     "min": null,
+     "typ": 2,
+     "max": null,
+     "unit": "%RH",
+     "condition": "@ 25 °C, 20…80 %RH",
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 3,
+     "pm": true,
+     "note": "Optimal accuracy 5…95 %RH (page 4)"
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to +125 °C",
+     "min": -40,
+     "typ": null,
+     "max": 125,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "typ ±0.3 °C",
+     "min": null,
+     "typ": 0.3,
+     "max": null,
+     "unit": "°C",
+     "condition": "@ 25 °C",
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 5,
+     "pm": true
+    },
+    {
+     "parameter": "conversion_time",
+     "value": "14-bit T: typ 44 ms, max 50 ms",
+     "min": null,
+     "typ": 44,
+     "max": 50,
+     "unit": "ms",
+     "condition": "Temperature, 14 bit",
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 5,
+     "note": "RH 12 bit: typ 14 ms, max 16 ms (page 3)"
+    },
+    {
+     "parameter": "interface",
+     "value": "I²C",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 10
+    },
+    {
+     "parameter": "i2c_address",
+     "value": "0x40",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/TE_HTU21D_humidity_temperature_datasheet.pdf",
+     "page": 10,
+     "note": "Clashes with HDC1008 at ADR0 = ADR1 = GND"
+    }
+   ]
+  },
+  "HDC1008": {
+   "aliases": [],
+   "type": "humidity+temperature sensor",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "2.7 / 3 / 5.5 V",
+     "min": 2.7,
+     "typ": 3,
+     "max": 5.5,
+     "unit": "V",
+     "condition": "Recommended operating conditions",
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 4,
+     "note": "Front page says 3 V to 5 V"
+    },
+    {
+     "parameter": "supply_current",
+     "value": "sleep 110 … 200 nA",
+     "min": null,
+     "typ": 110,
+     "max": 200,
+     "unit": "nA",
+     "condition": "Sleep mode",
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "humidity_range",
+     "value": "0–100 %RH (non-condensing)",
+     "min": 0,
+     "typ": null,
+     "max": 100,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±4 %RH",
+     "min": null,
+     "typ": 4,
+     "max": null,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 5,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to 125 °C",
+     "min": -40,
+     "typ": null,
+     "max": 125,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 5,
+     "note": "Front page: operating −20…85 °C, functional −40…125 °C"
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "typ ±0.2 °C, max ±0.4 °C",
+     "min": null,
+     "typ": 0.2,
+     "max": 0.4,
+     "unit": "°C",
+     "condition": "5 °C < TA < 60 °C",
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 5,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_resolution",
+     "value": "14 bit",
+     "min": null,
+     "typ": null,
+     "max": 14,
+     "unit": "bit",
+     "condition": null,
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "conversion_time",
+     "value": "14-bit: RH 6.50 ms, T 6.35 ms",
+     "min": null,
+     "typ": 6.5,
+     "max": null,
+     "unit": "ms",
+     "condition": "14-bit humidity",
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 5
+    },
+    {
+     "parameter": "startup_time",
+     "value": "typ 10 ms, max 15 ms",
+     "min": null,
+     "typ": 10,
+     "max": 15,
+     "unit": "ms",
+     "condition": null,
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 6
+    },
+    {
+     "parameter": "interface",
+     "value": "I²C",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 10
+    },
+    {
+     "parameter": "i2c_address",
+     "value": "0x40–0x43 (set by ADR1/ADR0)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/TI_HDC1008_humidity_temperature_datasheet.pdf",
+     "page": 10,
+     "note": "0x40 when ADR0 = ADR1 = GND"
+    }
+   ]
+  },
+  "TMP006": {
+   "aliases": [],
+   "type": "infrared thermopile sensor",
+   "note": "Only the TMP006 user guide is in the corpus, not the datasheet: no electrical specs available. Do not guess values.",
+   "specs": []
+  },
+  "SLHT5": {
+   "aliases": [
+    "SLHT5-1",
+    "SLHT5-2",
+    "SLHT5-3",
+    "SLHT5-4",
+    "SLHT5-5"
+   ],
+   "type": "soil humidity+temperature probe",
+   "note": "Based on Sensirion SHT1x/SHT7x chips; short machine-translated document",
+   "specs": [
+    {
+     "parameter": "supply_voltage",
+     "value": "3–5.5 V",
+     "min": 3,
+     "typ": null,
+     "max": 5.5,
+     "unit": "V",
+     "condition": null,
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "temperature_range",
+     "value": "−40 to +123.8 °C",
+     "min": -40,
+     "typ": null,
+     "max": 123.8,
+     "unit": "°C",
+     "condition": null,
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "humidity_range",
+     "value": "0–100 %RH",
+     "min": 0,
+     "typ": null,
+     "max": 100,
+     "unit": "%RH",
+     "condition": null,
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±4.5 %RH",
+     "min": null,
+     "typ": 4.5,
+     "max": null,
+     "unit": "%RH",
+     "condition": "SLHT5-1 (SHT10)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.5 K @ 25 °C",
+     "min": null,
+     "typ": 0.5,
+     "max": null,
+     "unit": "°C",
+     "condition": "SLHT5-1 (SHT10)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±3.0 %RH",
+     "min": null,
+     "typ": 3.0,
+     "max": null,
+     "unit": "%RH",
+     "condition": "SLHT5-2 (SHT11)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.4 K @ 25 °C",
+     "min": null,
+     "typ": 0.4,
+     "max": null,
+     "unit": "°C",
+     "condition": "SLHT5-2 (SHT11)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±2.0 %RH",
+     "min": null,
+     "typ": 2.0,
+     "max": null,
+     "unit": "%RH",
+     "condition": "SLHT5-3 (SHT15)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.3 K @ 25 °C",
+     "min": null,
+     "typ": 0.3,
+     "max": null,
+     "unit": "°C",
+     "condition": "SLHT5-3 (SHT15)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±3.0 %RH",
+     "min": null,
+     "typ": 3.0,
+     "max": null,
+     "unit": "%RH",
+     "condition": "SLHT5-4 (SHT71)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±0.4 K @ 25 °C",
+     "min": null,
+     "typ": 0.4,
+     "max": null,
+     "unit": "°C",
+     "condition": "SLHT5-4 (SHT71)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "humidity_accuracy",
+     "value": "±1.8 %RH",
+     "min": null,
+     "typ": 1.8,
+     "max": null,
+     "unit": "%RH",
+     "condition": "SLHT5-5 (SHT75)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true
+    },
+    {
+     "parameter": "temperature_accuracy",
+     "value": "±1.8 K @ 25 °C",
+     "min": null,
+     "typ": 1.8,
+     "max": null,
+     "unit": "°C",
+     "condition": "SLHT5-5 (SHT75)",
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1,
+     "pm": true,
+     "note": "Probably a typo in the datasheet: SHT75 is normally ±0.3 °C"
+    },
+    {
+     "parameter": "interface",
+     "value": "2-wire serial (DATA + SCK); red VDD, black/green GND, blue DATA, yellow SCK",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "",
+     "condition": null,
+     "file": "sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf",
+     "page": 1
+    }
+   ]
+  },
+  "DS1000E": {
+   "aliases": [
+    "DS1102E",
+    "DS1052E",
+    "DS1102D",
+    "DS1052D",
+    "DS1000D",
+    "Rigol"
+   ],
+   "type": "digital storage oscilloscope",
+   "specs": [
+    {
+     "parameter": "bandwidth",
+     "value": "100 MHz",
+     "min": null,
+     "typ": 100,
+     "max": null,
+     "unit": "MHz",
+     "condition": "DS1102E / DS1102D",
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "bandwidth",
+     "value": "50 MHz",
+     "min": null,
+     "typ": 50,
+     "max": null,
+     "unit": "MHz",
+     "condition": "DS1052E / DS1052D",
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "sample_rate",
+     "value": "1 GSa/s real-time",
+     "min": null,
+     "typ": null,
+     "max": 1,
+     "unit": "GSa/s",
+     "condition": "Real-time",
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "sample_rate",
+     "value": "25 GSa/s (DS1102x) / 10 GSa/s (DS1052x) equivalent",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "GSa/s",
+     "condition": "Equivalent-time",
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "memory_depth",
+     "value": "16 kpts normal; 1 Mpts long memory (single channel ≤ 500 MSa/s)",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "pts",
+     "condition": null,
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "input_impedance",
+     "value": "1 MΩ ±2 % ∥ 18 pF ±3 pF",
+     "min": null,
+     "typ": 1,
+     "max": null,
+     "unit": "MΩ",
+     "condition": null,
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "vertical_sensitivity",
+     "value": "2 mV/div – 10 V/div",
+     "min": 0.002,
+     "typ": null,
+     "max": 10,
+     "unit": "V/div",
+     "condition": null,
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 4
+    },
+    {
+     "parameter": "adc_resolution",
+     "value": "8 bit",
+     "min": null,
+     "typ": 8,
+     "max": null,
+     "unit": "bit",
+     "condition": null,
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 4
+    },
+    {
+     "parameter": "max_input_voltage",
+     "value": "400 V (DC + AC peak, 1 MΩ input)",
+     "min": null,
+     "typ": null,
+     "max": 400,
+     "unit": "V",
+     "condition": "Analog channel, 1 MΩ",
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 3
+    },
+    {
+     "parameter": "max_input_voltage",
+     "value": "CAT I 300 Vrms / 1000 Vpk; CAT II 100 Vrms / 1000 Vpk",
+     "min": null,
+     "typ": null,
+     "max": null,
+     "unit": "V",
+     "condition": "Analog channel, by measurement category",
+     "file": "instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf",
+     "page": 4,
+     "note": "With RP2200 10:1 probe: CAT II 300 Vrms"
+    }
+   ]
+  }
+ }
+}
