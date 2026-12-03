@@ -1,11 +1,33 @@
-import json, os, pathlib, re
+"""Read-only MCP tools over the datasheet corpus (security model from the Lab 4 notebook)."""
+import json
+import os
+import pathlib
+import re
+import secrets
+
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from pypdf import PdfReader
+from starlette.responses import JSONResponse
 
 DATA = pathlib.Path("/data")
 RAG_TEXT = DATA / "rag_text"             # cleaned text for PDFs pypdf can't read (step 4.5)
-mcp = FastMCP("Datasheets", stateless_http=True, json_response=True,
-              host="0.0.0.0", port=8000)
+
+MCP_KEY = os.environ["MCP_API_KEY"]
+if len(MCP_KEY) < 32:
+    raise ValueError("Generate a separate MCP key with secrets.token_urlsafe(32).")
+
+mcp = FastMCP(
+    "Datasheets", stateless_http=True, json_response=True,
+    transport_security=TransportSecuritySettings(          # wrong Host -> 421, wrong Origin -> 403
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=os.environ.get(
+            "MCP_ALLOWED_HOSTS", "127.0.0.1:*,localhost:*,datasheet-mcp:8000"
+        ).split(","),
+        allowed_origins=["http://127.0.0.1:*", "http://localhost:*"],
+    ),
+)
+
 
 def _docs():
     return sorted(DATA.rglob("*.pdf"))   # recurses into sensors/ and instruments/
@@ -143,5 +165,24 @@ def compare_sensors(parameter: str, components: list[str] | None = None) -> dict
                                  if row[k] is not None} | {"unit": unit}
     return {"parameter": parameter, "rows": rows, "missing": missing}
 
-if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+class RequireBearer:
+    """A simple private-lab bearer gate, not an OAuth authorization server."""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            headers = dict(scope["headers"])
+            supplied = headers.get(b"authorization", b"")
+            expected = ("Bearer " + MCP_KEY).encode()
+            if not secrets.compare_digest(supplied, expected):
+                response = JSONResponse({"error": "Unauthorized"}, status_code=401,
+                                        headers={"WWW-Authenticate": "Bearer"})
+                await response(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+# Wrapping the whole ASGI app preserves its lifespan and MCP session manager.
+# Run with: python -m uvicorn server:app --host 0.0.0.0 --port 8000 --no-access-log
+app = RequireBearer(mcp.streamable_http_app())

@@ -394,7 +394,7 @@ services:
         volumes: [./data/datasheets:/data:ro]
         environment:
             - MCP_API_KEY=${MCP_API_KEY}
-            - MCP_ALLOWED_HOSTS=datasheet-mcp:8000
+            - MCP_ALLOWED_HOSTS=127.0.0.1:*,localhost:*,datasheet-mcp:8000
         # no "ports:" on purpose: only reachable inside the Docker network
 
     nginx:
@@ -546,8 +546,9 @@ in the lab (`mcp==1.27.2`; v2 uses different classes).
 
 ```
 mcp==1.27.2
-pypdf
-uvicorn
+httpx==0.28.1
+uvicorn==0.41.0
+pypdf==7.2.0
 ```
 
 `mcp/specs.json` (already in the project, 126 specs for 12 components) holds the curated values
@@ -561,14 +562,36 @@ it is a new parameter name, also add it to `PARAM_ALIASES` in `server.py`.
 `mcp/server.py`:
 
 ```python
-import json, os, pathlib, re
+"""Read-only MCP tools over the datasheet corpus (security model from the Lab 4 notebook)."""
+import json
+import os
+import pathlib
+import re
+import secrets
+
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from pypdf import PdfReader
+from starlette.responses import JSONResponse
 
 DATA = pathlib.Path("/data")
 RAG_TEXT = DATA / "rag_text"             # cleaned text for PDFs pypdf can't read (step 4.5)
-mcp = FastMCP("Datasheets", stateless_http=True, json_response=True,
-              host="0.0.0.0", port=8000)
+
+MCP_KEY = os.environ["MCP_API_KEY"]
+if len(MCP_KEY) < 32:
+    raise ValueError("Generate a separate MCP key with secrets.token_urlsafe(32).")
+
+mcp = FastMCP(
+    "Datasheets", stateless_http=True, json_response=True,
+    transport_security=TransportSecuritySettings(          # wrong Host -> 421, wrong Origin -> 403
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=os.environ.get(
+            "MCP_ALLOWED_HOSTS", "127.0.0.1:*,localhost:*,datasheet-mcp:8000"
+        ).split(","),
+        allowed_origins=["http://127.0.0.1:*", "http://localhost:*"],
+    ),
+)
+
 
 def _docs():
     return sorted(DATA.rglob("*.pdf"))   # recurses into sensors/ and instruments/
@@ -706,23 +729,51 @@ def compare_sensors(parameter: str, components: list[str] | None = None) -> dict
                                  if row[k] is not None} | {"unit": unit}
     return {"parameter": parameter, "rows": rows, "missing": missing}
 
-if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+class RequireBearer:
+    """A simple private-lab bearer gate, not an OAuth authorization server."""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            headers = dict(scope["headers"])
+            supplied = headers.get(b"authorization", b"")
+            expected = ("Bearer " + MCP_KEY).encode()
+            if not secrets.compare_digest(supplied, expected):
+                response = JSONResponse({"error": "Unauthorized"}, status_code=401,
+                                        headers={"WWW-Authenticate": "Bearer"})
+                await response(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+# Wrapping the whole ASGI app preserves its lifespan and MCP session manager.
+# Run with: python -m uvicorn server:app --host 0.0.0.0 --port 8000 --no-access-log
+app = RequireBearer(mcp.streamable_http_app())
 ```
 
-Add **bearer-key authentication** (`MCP_API_KEY`) the way the Lab 4 notebook's server file does
-it, as ASGI middleware that returns 401 without the key. Keep `MCP_ALLOWED_HOSTS` set (a wrong
-host gives a 421 error).
+Security follows the Lab 4 notebook (`Lab4_MCP_OpenWebUI.ipynb`, cells 25 and 33).
+`RequireBearer` wraps the whole ASGI app and answers **401** unless the header is exactly
+`Authorization: Bearer <MCP_API_KEY>` (constant-time comparison). `TransportSecuritySettings`
+answers **421** for a Host header not in `MCP_ALLOWED_HOSTS` (comma-separated) and **403** for a
+browser Origin other than localhost. The server refuses to start without a key of at least 32
+characters: generate it with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` (or
+`openssl rand -hex 32`), and use a separate key, not the Open WebUI one. As in the lab, the
+container runs as an unprivileged user (UID 10001) with `--no-access-log`. The datasheet files
+must be world-readable (the default `644`/`755` permissions are fine).
 
 `mcp/Dockerfile`
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN useradd --uid 10001 --create-home student
 COPY server.py specs.json ./
-CMD ["python", "server.py"]
+USER student
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
 ```
 
 Test, then connect:
@@ -731,7 +782,12 @@ Test, then connect:
 docker compose up -d --build datasheet-mcp
 docker compose logs --tail 30 datasheet-mcp
 # from the Open WebUI container: must be reachable via the Docker network
-docker exec open-webui curl -s -o /dev/null -w "%{http_code}\n" http://datasheet-mcp:8000/mcp   # 401/406 = alive
+docker exec open-webui curl -s -o /dev/null -w "%{http_code}\n" http://datasheet-mcp:8000/mcp   # 401 = alive, key required
+# with the key: list the tools (expect 200 and the 4 tool names)
+source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
+  -H "Authorization: Bearer $MCP_API_KEY" -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | grep -o '"name":"[a-z_]*"'
 ```
 
 - **Native MCP (recommended):** go to **Admin Settings → Integrations → External Tool Servers → +**. Set type **MCP Streamable HTTP**, URL `http://datasheet-mcp:8000/mcp`, Bearer auth with

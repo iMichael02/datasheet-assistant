@@ -42,7 +42,7 @@ services:
         volumes: [./data/datasheets:/data:ro]
         environment:
             - MCP_API_KEY=${MCP_API_KEY}
-            - MCP_ALLOWED_HOSTS=datasheet-mcp:8000
+            - MCP_ALLOWED_HOSTS=127.0.0.1:*,localhost:*,datasheet-mcp:8000
         # no "ports:" on purpose: only reachable inside the Docker network
 
     nginx:
