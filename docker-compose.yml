@@ -9,7 +9,7 @@ services:
             # - OLLAMA_DEBUG=1               # turn on when debugging (Lab 2)
 
     open-webui:
-        image: backplane/open-webui:0 # cached mirror of ghcr.io/open-webui/open-webui (Lab 1)
+        image: ghcr.io/open-webui/open-webui:main # official image; the Lab 1 mirror backplane/open-webui has no tags left
         container_name: open-webui
         restart: unless-stopped
         depends_on: [ollama]

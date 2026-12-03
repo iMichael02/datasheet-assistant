@@ -90,11 +90,19 @@ sudo adduser $USER docker                       # then log out / back in
 docker version
 ```
 
-**Known issue (Lab 2):** if you see `client version 1.52 is too new. Maximum supported API
-version is 1.43`, run:
+**Docker client/daemon API mismatch.** `docker version` must answer for both Client and
+Server without an error. There are two opposite errors:
+
+- `client version 1.52 is too new. Maximum supported API version is 1.43` (Lab 2, before
+  upgrading): the daemon is older than the client. `apt upgrade` above normally fixes it. If you
+  can't upgrade, use `export DOCKER_API_VERSION=1.43` as a temporary workaround.
+- `client version 1.43 is too old. Minimum supported API version is 1.44`: the daemon has been
+  upgraded (Docker Engine 29 requires API ≥ 1.44), but the old workaround is still set. Remove it:
 
 ```bash
-echo 'export DOCKER_API_VERSION=1.43' >> ~/.bashrc && source ~/.bashrc
+unset DOCKER_API_VERSION
+sed -i '/DOCKER_API_VERSION/d' ~/.bashrc
+docker version            # Client and Server both answer, no error
 ```
 
 **If you reuse the Lab 1 VM:** Ollama runs there as a native systemd service on
@@ -361,7 +369,7 @@ services:
             # - OLLAMA_DEBUG=1               # turn on when debugging (Lab 2)
 
     open-webui:
-        image: backplane/open-webui:0 # cached mirror of ghcr.io/open-webui/open-webui (Lab 1)
+        image: ghcr.io/open-webui/open-webui:main # official image; the Lab 1 mirror backplane/open-webui has no tags left
         container_name: open-webui
         restart: unless-stopped
         depends_on: [ollama]
@@ -459,20 +467,143 @@ user to sign up becomes admin. Then set `ENABLE_SIGNUP=false` and run `docker co
 
 ## 6. Models
 
-**Local CPU Ollama:** use small models only.
+You use up to three Ollama backends. Each one has a job:
+
+| Backend | URL (as seen from Open WebUI / n8n) | Auth | Used for |
+|---|---|---|---|
+| Local CPU Ollama (container from step 5) | `http://ollama:11434` | none (Docker network only) | embeddings for RAG, the `datasheet-bot` Modelfile baseline, offline fallback |
+| Shared EPF GPU Ollama | `https://locallm.mde.epf.fr/ollama` | `LLM_API_KEY` | bigger chat models for demos and the evaluation runs |
+| Lab GPU node (Lab 5) | `http://10.3.50.48:11434` | none (EPF network only) | the n8n agent (step 11) |
+
+### 6.1 Choose the local models (8 GB RAM, 4 cores)
+
+| Model | Disk (approx.) | Role | Why |
+|---|---|---|---|
+| `llama3.2:3b` | ~2 GB | chat, base of `datasheet-bot` | Used in Labs 1, 2 and 5; supports tool calling; ~2.4 GiB RAM when loaded (Lab 2 logs) |
+| `qwen2.5:3b` | ~2 GB | second chat model to compare | also supports tool calling; often better at tables and numbers |
+| `nomic-embed-text` | ~0.3 GB | embedding model for RAG | small, fast on CPU, 8k-token input |
+
+Do **not** run 7B+ models on the VM. With Open WebUI (~1 GB+), n8n and the OS also in RAM, a
+7B model (~4.7 GB at Q4 plus its context) leaves almost nothing free and answers at a few
+tokens/s. Use the GPU server for anything larger than 3B.
+
+### 6.2 Pull and check the local models
 
 ```bash
-docker exec -it ollama ollama pull llama3.2:3b          # supports tool calling (Lab 5)
-docker exec -it ollama ollama pull qwen2.5:3b           # alternative with good tool calling
-docker exec -it ollama ollama pull nomic-embed-text     # embedding model for RAG
+cd ~/datasheet-assistant
+docker exec ollama ollama pull llama3.2:3b
+docker exec ollama ollama pull qwen2.5:3b
+docker exec ollama ollama pull nomic-embed-text
+docker exec ollama ollama list                       # the 3 models and their size
+
+# capabilities: chat models must show "tools", nomic-embed-text must show "embedding"
+docker exec ollama ollama show llama3.2:3b | sed -n '/Capabilities/,/^$/p'
+docker exec ollama ollama show nomic-embed-text | sed -n '/Capabilities/,/^$/p'
+
+# Open WebUI must reach Ollama through the Docker network
+docker exec open-webui curl -s http://ollama:11434/api/tags | grep -o '"name":"[^"]*"'
+docker exec open-webui curl -s http://ollama:11434/api/embed \
+  -d '{"model":"nomic-embed-text","input":"BMP280 supply voltage"}' | head -c 120; echo
 ```
 
-**Shared EPF GPU:** use bigger models for demos and evaluation. Go to Open WebUI → **Admin
-Settings → Connections → Ollama API**. Add a connection with URL
-`https://locallm.mde.epf.fr/ollama` (no `/api` or `/v1`) and API key `LLM_API_KEY` (without
-`Bearer`). For n8n, the lab GPU node is `http://10.3.50.48:11434`.
+Then run a first timed question:
 
-Record RAM, CPU, time to answer and tokens/s for each backend, as in your Lab 1 report.
+```bash
+docker exec -it ollama ollama run llama3.2:3b --verbose "What is the I2C address of the BMP280?"
+docker exec ollama ollama ps        # loaded model, RAM size, 100% CPU, and how long it stays loaded
+```
+
+`--verbose` prints `load duration`, `prompt eval rate` and `eval rate` (tokens/s). The first run
+includes loading the model from disk, so run it twice and keep the second, "warm" figure. Write
+the answer down too. The model has no datasheet yet, so this is your **"no context"
+baseline** (the correct answer is 0x76 with SDO → GND, or 0x77 with SDO → VDDIO; BMP280
+datasheet p. 28).
+
+Two settings from Lab 2 matter here:
+- **Keep-alive:** Ollama unloads an idle model after 5 minutes, so the next question waits for
+  a reload. `OLLAMA_KEEP_ALIVE=30m` in `docker-compose.yml` avoids this during tests.
+- **Context window:** the default is 4096 tokens (Lab 2 logs). RAG adds about 5 chunks of
+  ~1000 characters plus the system prompt, so step 7 raises `num_ctx` to 8192. More context uses
+  more RAM. Check `ollama ps` after the change.
+
+### 6.3 Connect the shared EPF GPU server
+
+1. Test the key from the VM first, which also lists the models the server offers:
+
+   ```bash
+   source ~/datasheet-assistant/.env
+   curl -s -H "Authorization: Bearer $LLM_API_KEY" \
+     https://locallm.mde.epf.fr/ollama/api/tags | grep -o '"name":"[^"]*"'
+   ```
+
+   An empty answer or `401` means a wrong key. A timeout means the VM can't reach the server.
+2. In Open WebUI go to **Admin Settings → Connections → Ollama API → +**:
+   - URL `https://locallm.mde.epf.fr/ollama`, with no `/api` or `/v1` (Lab 1).
+   - API key: the value of `LLM_API_KEY` **without** `Bearer ` (Open WebUI adds it).
+   - If the form has a **Prefix ID** field, set it to `gpu`. Open WebUI merges same-named models
+     from different connections and sends each request to either one. With the prefix,
+     `gpu.llama3.2:3b` and the local `llama3.2:3b` stay separate, so your timings are not mixed.
+   - Save, then refresh the page. The GPU models appear in the model picker next to the local ones.
+3. Pick one or two GPU chat models from the list (larger than 3B, ideally 7–14B). Check that
+   they support tools, since steps 9–11 need it:
+
+   ```bash
+   curl -s -H "Authorization: Bearer $LLM_API_KEY" https://locallm.mde.epf.fr/ollama/api/show \
+     -d '{"model":"MODEL_NAME"}' | grep -o '"capabilities":\[[^]]*\]'
+   ```
+
+4. You cannot `ollama create` on the shared server, so the step 7 Modelfile only works locally.
+   For a GPU model, put the **same system prompt and temperature 0.1** in an Open WebUI
+   **Workspace → Models** entry (system prompt + Advanced Params). That way both backends use the
+   same instructions and stay comparable in step 12.
+5. The key lives in Open WebUI's database once saved. It stays in `.env` only for the `curl`
+   tests. Never put it in `docker-compose.yml` or in the repo.
+
+**Lab GPU node for n8n (step 11):** `curl -s http://10.3.50.48:11434/api/tags | grep -o '"name":"[^"]*"'`.
+It needs no key but only answers inside the EPF network. In n8n it goes in the Ollama
+credential (Lab 5).
+
+### 6.4 Where the embedding model runs
+
+In **Admin Settings → Documents** (step 8), set the embedding engine to Ollama with URL
+`http://ollama:11434` and model `nomic-embed-text`. Keep embeddings **local**. The index then
+doesn't depend on the shared server being up, and nothing leaves the VM while indexing. If you
+ever change the embedding model, re-index the whole Knowledge collection. Vectors from two
+different embedding models cannot be compared.
+
+### 6.5 Measure each backend (for the report)
+
+Ask the same 3 questions on each backend and model, in a **new chat** each time. The answers
+are verified in `mcp/specs.json`:
+
+| # | Question | Expected answer (source) |
+|---|---|---|
+| Q1 | What is the I²C address of the BMP280? | 0x76 (SDO → GND) or 0x77 (SDO → VDDIO), p. 28 |
+| Q2 | What is the DS18B20 accuracy between −10 °C and +85 °C? | ±0.5 °C, p. 19 |
+| Q3 | What supply voltage does the DHT22 need? | 3.3–5.5 V DC (p. 1); the p. 5 table gives max 6 V |
+
+Fill in one row per backend and model:
+
+| Backend | Model | RAM used (`docker stats --no-stream ollama`) | Cold / warm time to answer | Tokens/s | Q1 / Q2 / Q3 correct? |
+|---|---|---|---|---|---|
+| CPU | llama3.2:3b | | | | |
+| CPU | qwen2.5:3b | | | | |
+| GPU | … | | | | |
+
+For tokens/s, use `--verbose` locally. In Open WebUI, hover the **ⓘ** under an answer (it shows
+`response_token/s`, as in your Lab 1 report). These no-RAG rows are the "model only" baseline
+that step 12 compares with Modelfile, RAG and tools.
+
+### 6.6 Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| `model requires more system memory` | Another model is still loaded: `docker exec ollama ollama stop <model>`, or use a smaller model / the GPU |
+| First answer takes 30 s or more, the next ones are fast | Model loading from disk. Normal; keep-alive keeps it loaded afterwards |
+| No GPU models in the picker | URL with `/api` or `/v1`, key with `Bearer `, or the server is unreachable. Re-run the `curl` test in 6.3 |
+| Same model answers fast then slow at random | Same name on both connections, merged by Open WebUI. Set a Prefix ID (6.3) |
+| `client version … is too new` / `is too old` from `docker` | Client/daemon API mismatch, or a leftover `DOCKER_API_VERSION`. See step 3 |
+| Tool calls ignored | The model lacks the `tools` capability (`ollama show`), or Function Calling is not set to Native (step 9) |
 
 ## 7. Baseline: system prompt / Modelfile (Lab 2)
 
