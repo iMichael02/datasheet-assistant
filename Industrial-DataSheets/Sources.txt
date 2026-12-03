@@ -1,0 +1,1 @@
+From https://www.google.com/search?q=site:https://cdn-shop.adafruit.com/datasheets/+temperature

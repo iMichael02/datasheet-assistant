@@ -1,0 +1,721 @@
+# Deployment Guide: Technical Datasheet Assistant on the EPF Kluster2 VM
+
+This guide turns the course labs (`references/`) into a step-by-step plan for deploying the
+**Technical Manual & Datasheet Assistant** (see `CLAUDE.md`) on your university VM.
+
+Here is which lab each technology comes from and what it does in this project:
+
+| Technology                            | Source                             | Role in this project                        |
+| ------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| Proxmox + cloud-init VM               | Lab 1                              | Hosting (virtualized, on premise)           |
+| Guacamole + SSH gateway               | Lab 1                              | Admin access to the VM                      |
+| Docker / Docker Compose               | Lab 1, 4, 5                        | Runs every service                          |
+| Ollama (local CPU + shared EPF GPU)   | Lab 1, 5                           | Serves the LLMs                             |
+| Open WebUI                            | Lab 1                              | Chat front-end, users, RAG, tools           |
+| System prompt / Ollama Modelfile      | Lab 2                              | Baseline "pre-prompting" assistant          |
+| `OLLAMA_DEBUG` / logs                 | Lab 2                              | Debugging and measuring context use         |
+| RAG (Knowledge, embeddings, chunking) | Lab 4 (Medium article + OWUI docs) | Ground answers in the datasheets            |
+| Open WebUI Tools (Python)             | Lab 4                              | Deterministic calculations and lookups      |
+| MCP server (FastMCP, Streamable HTTP) | Lab 4                              | Exposes datasheet tools to the LLM          |
+| n8n AI agent + webhook                | Lab 5                              | Multi-step troubleshooting workflow         |
+| LoRA / QLoRA fine-tuning              | Lab 4 (Medium article)             | Optional comparison, trained **off the VM** |
+
+---
+
+## 0. Architecture
+
+```
+                 https://k2vm-XXX.mde.epf.fr  (EPF proxy, TLS, routes ports 80/443 only)
+                                  │
+                         ┌────────▼────────┐  VM 192.168.2.XXX (sandbox)
+                         │  nginx :80      │
+                         └───┬─────────┬───┘
+                    /        │         │  /n8n/
+              ┌──────────────▼──┐   ┌──▼───────────┐
+              │  open-webui     │   │  n8n :5678   │
+              │  :8080          │──►│  (agent +    │
+              │  RAG, Tools     │   │   webhook)   │
+              └──┬───────────┬──┘   └──────┬───────┘
+                 │           │ MCP         │
+     ┌───────────▼──┐  ┌─────▼──────────┐  │
+     │ ollama :11434│  │ datasheet-mcp  │◄─┘ (optional)
+     │ (local CPU)  │  │ :8000/mcp      │
+     └──────────────┘  └────────────────┘
+                 └── also: EPF GPU Ollama  https://locallm.mde.epf.fr/ollama  (API key)
+                                           or http://10.3.50.48:11434 (lab GPU)
+```
+
+**Key constraint:** only ports 80/443 of your VM are reachable from outside. Everything that
+a browser must reach (Open WebUI, n8n editor, n8n webhooks) has to go through **one port-80
+reverse proxy**. Internal services (Ollama, MCP) talk to each other over the Docker network and
+are never published.
+
+---
+
+## 1. Create (or reuse) the VM
+
+> If your Lab 1 VM (`chatbot-…`, `k2vm-51`) still works, you can reuse it. Then skip to step 2
+> and check the notes about the existing native Ollama service.
+
+1. Go to <https://kluster2.mde.epf.fr>. Log in with your Microsoft EPF account (realm `portal.azure.com`).
+2. Right-click `vm-ubuntu-server-24-04-cloudinit-docker-template` and choose **Clone**.
+    - **VM ID:** the free ID closest to 100.
+    - **Name:** `chatbot-YOURNAME1-YOURNAME2` (required, or the VM gets deleted).
+3. Open the **Cloud-Init** tab. Set **User** and **Password**, then click **Regenerate image**.
+4. Open the **Hardware** tab. Set up to **8 GB RAM** and **4 cores** (ask the teacher if you need more).
+   Set CPU type to **host**, which gave about 9 tokens/s instead of fewer in your Lab 1 tests.
+   Changing hardware requires a full shutdown and start, not a reboot.
+5. Start the VM. In the **Console** tab, run `ip a` and note the IP (`192.168.2.XXX` or
+   `10.3.54.XXX`). Your public URL is `https://k2vm-XXX.mde.epf.fr`, where XXX is the last octet.
+6. Delete any test VMs you no longer use.
+
+## 2. Access the VM
+
+- **Daily use:** go to <https://vm.mde.epf.fr> (Azure SSO), open the gateway connection, then run
+  `ssh <user>@<vm-ip>`. Check the prompt to see which machine you are on (`restricted@gateway`
+  is the gateway).
+- **Always work inside `tmux` or `screen`.** The SSH session dies when the network drops:
+    ```bash
+    tmux new -s chatbot      # later: tmux attach -t chatbot
+    ```
+- To copy files from your laptop (datasheets, code), use Git. Push from your laptop and
+  `git clone` on the VM. Guacamole clipboard paste is not practical for many files.
+
+## 3. Prepare the system
+
+```bash
+sudo apt update && sudo apt upgrade -y          # apt proxy is pre-configured in the template
+sudo apt install -y git tmux htop python3-venv poppler-utils
+sudo adduser $USER docker                       # then log out / back in
+docker version
+```
+
+**Known issue (Lab 2):** if you see `client version 1.52 is too new. Maximum supported API
+version is 1.43`, run:
+
+```bash
+echo 'export DOCKER_API_VERSION=1.43' >> ~/.bashrc && source ~/.bashrc
+```
+
+**If you reuse the Lab 1 VM:** Ollama runs there as a native systemd service on
+`0.0.0.0:11434`. Choose one setup:
+
+- (a) keep it and point containers to `http://host.docker.internal:11434`, using the
+  `extra_hosts` line shown below; or
+- (b) stop it (`sudo systemctl disable --now ollama`) and use the containerized Ollama from
+  the compose file. **(b) is recommended** because the whole stack then lives in one file.
+
+## 4. Project layout on the VM
+
+```
+~/datasheet-assistant/
+├── docker-compose.yml
+├── .env                      # secrets — never commit
+├── nginx/default.conf
+├── modelfiles/Modelfile.datasheet
+├── data/datasheets/          # the PDFs from Industrial-DataSheets/
+├── mcp/                      # MCP server (step 9)
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── server.py
+├── owui-tools/               # Open WebUI tool code (steps 8, 10)
+├── eval/                     # question set + results (step 12)
+└── n8n/workflows/            # exported workflow JSON (step 10)
+```
+
+```bash
+mkdir -p ~/datasheet-assistant/{nginx,modelfiles,data/datasheets,mcp,owui-tools,eval,n8n/workflows}
+```
+
+### Clean the corpus first (do this on your laptop)
+
+The quality of RAG answers depends mostly on what goes into the index. Duplicates, misleading
+names and wrong metadata all end up as bad citations or mixed-up answers.
+
+#### 4.1 What is actually in `Industrial-DataSheets/`
+
+I checked each file's text and metadata:
+
+| Original file                                                                | Real content                                                           | Pages | Notes                                                    |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- | -------------------------------------------------------- |
+| `1893_datasheet.pdf`                                                         | Freescale/NXP **MPL3115A2** altimeter (pressure/altitude/temp)         | 42    | The name says nothing about the part                     |
+| `1899_HTU21D.pdf`                                                            | **HTU21D(F)** humidity + temperature                                   | 21    |                                                          |
+| `BST-BMP180-DS000-09.pdf`                                                    | Bosch **BMP180** pressure sensor                                       | 28    | PDF title metadata is "Lorem ipsum"                      |
+| `BST-BMP280-DS001-11.pdf`                                                    | Bosch **BMP280** pressure sensor, rev 1.14                             | 49    | PDF title metadata wrongly says "BMA150 data sheet"      |
+| `DHT22.pdf`                                                                  | Aosong **AM2303** module (not DHT22!)                                  | 7     | Misleading name                                          |
+| `Digital+humidity+…AM2302.pdf`                                               | Aosong **AM2302 = DHT22**                                              | 5     | This is the real DHT22 datasheet                         |
+| `Digital+humidity+…AM2303.pdf`                                               | Aosong **AM2303** sensor                                               | 5     | Overlaps with `DHT22.pdf`                                |
+| `DS18B20.pdf`                                                                | Maxim **DS18B20** 1-Wire thermometer                                   | 22    |                                                          |
+| `hdc1008.pdf`                                                                | TI **HDC1008** humidity + temperature                                  | 28    |                                                          |
+| `MAX31855.pdf`                                                               | Maxim **MAX31855** thermocouple-to-digital converter                   | 13    |                                                          |
+| `SLHT5.pdf`                                                                  | Sonbest **SLHT5** temperature/humidity sensor                          | 2     | Very short, translated from Chinese, little data         |
+| `tmp006ug.pdf`                                                               | TI **TMP006** IR thermopile sensor, _user guide_                       | 12    | User guide, not the datasheet                            |
+| `Data+Sheet+DS1000E.pdf`                                                     | **Rigol DS1000E/D** oscilloscope datasheet                             | 7     | Instrument, not a sensor                                 |
+| `Users Guide DS1000E.pdf`                                                    | **Rigol DS1000E/D** user guide                                         | 166   | About 25% of all corpus text                             |
+| `out.html`, `out2.html`, `out3.html`, `out4.html`, `toto.html`, `toto2.html` | **All six are the BMP280 datasheet**, extracted to HTML by Apache Tika | (49)  | Duplicates. Only `toto.html` keeps tables (33 `<table>`) |
+| `Sources.txt`                                                                | A Google search URL (Adafruit CDN)                                     | –     | Provenance only, not knowledge                           |
+
+All PDFs have a text layer (no scans), so OCR is not needed.
+
+#### 4.2 Cleaning rules
+
+1. **Remove duplicates.** Drop all six HTML files, since the BMP280 PDF is already there. If
+   duplicates stay, a BMP280 question retrieves up to 7 copies of the same chunk, pushes every
+   other document out of the top-K, and wastes the small context window.
+    - Optional experiment: keep `toto.html` **instead of** the BMP280 PDF, and compare answers
+      to table questions (e.g. "BMP280 absolute accuracy at 25 °C"). This is a good point for the
+      report on "content extraction".
+2. **Rename files** as `Manufacturer_Part_type_doctype.pdf`. Open WebUI shows file names in
+   citations, and the MCP `component` filter matches on the name. Names should be ASCII, with no
+   spaces or `+`.
+3. **Fix the DHT22/AM2302/AM2303 confusion.** Students will ask about the "DHT22", and the file
+   called `DHT22.pdf` describes the AM2303. Rename it as shown below and record in `INDEX.md`
+   that DHT22 = AM2302.
+4. **Keep `Sources.txt` out of the index.** Move it to `data/SOURCES.md` together with the
+   original URLs, for traceability in the report.
+5. **Consider two Knowledge collections:** _Sensors_ (11 docs) and _Instruments_ (Rigol
+   oscilloscope, 2 docs). The 166-page Rigol guide is about a quarter of the text and otherwise
+   dominates retrieval for generic words like "trigger", "voltage" or "range".
+6. **Write `INDEX.md`.** It is a short "map" of the corpus. Upload it as a document too, because
+   it answers "which sensors measure humidity?" type questions that no single datasheet answers.
+
+#### 4.3 Script to build the clean corpus
+
+Run this from the project root on your laptop:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+SRC=Industrial-DataSheets
+DST=data/datasheets
+mkdir -p "$DST/sensors" "$DST/instruments"
+
+cp "$SRC/1893_datasheet.pdf"                                   "$DST/sensors/NXP_MPL3115A2_altimeter_datasheet.pdf"
+cp "$SRC/1899_HTU21D.pdf"                                      "$DST/sensors/TE_HTU21D_humidity_temperature_datasheet.pdf"
+cp "$SRC/BST-BMP180-DS000-09.pdf"                              "$DST/sensors/Bosch_BMP180_pressure_datasheet.pdf"
+cp "$SRC/BST-BMP280-DS001-11.pdf"                              "$DST/sensors/Bosch_BMP280_pressure_datasheet.pdf"
+cp "$SRC/Digital+humidity+and+temperature+sensor+AM2302.pdf"   "$DST/sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf"
+cp "$SRC/Digital+humidity+and+temperature+sensor+AM2303.pdf"   "$DST/sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf"
+cp "$SRC/DHT22.pdf"                                            "$DST/sensors/Aosong_AM2303_module_datasheet.pdf"
+cp "$SRC/DS18B20.pdf"                                          "$DST/sensors/Maxim_DS18B20_temperature_datasheet.pdf"
+cp "$SRC/hdc1008.pdf"                                          "$DST/sensors/TI_HDC1008_humidity_temperature_datasheet.pdf"
+cp "$SRC/MAX31855.pdf"                                         "$DST/sensors/Maxim_MAX31855_thermocouple_datasheet.pdf"
+cp "$SRC/SLHT5.pdf"                                            "$DST/sensors/Sonbest_SLHT5_humidity_temperature_datasheet.pdf"
+cp "$SRC/tmp006ug.pdf"                                         "$DST/sensors/TI_TMP006_IR_temperature_user_guide.pdf"
+cp "$SRC/Data+Sheet+DS1000E.pdf"                               "$DST/instruments/Rigol_DS1000E_oscilloscope_datasheet.pdf"
+cp "$SRC/Users Guide DS1000E.pdf"                              "$DST/instruments/Rigol_DS1000E_oscilloscope_user_guide.pdf"
+cp "$SRC/Sources.txt"                                          data/SOURCES.md
+
+# sanity check: every PDF must extract text
+for f in "$DST"/*/*.pdf; do
+  n=$(pdftotext "$f" - | wc -w); printf '%6d words  %s\n' "$n" "$f"
+done
+```
+
+(Optionally strip the wrong PDF titles with `exiftool -Title= file.pdf`, or set correct ones.
+Some extractors use the metadata title as the document name.)
+
+#### 4.4 `data/datasheets/INDEX.md` (template)
+
+```markdown
+# Datasheet corpus index
+
+| Part                        | Aliases | Manufacturer     | Type                            | Measures       | Interface         | File                                       |
+| --------------------------- | ------- | ---------------- | ------------------------------- | -------------- | ----------------- | ------------------------------------------ |
+| AM2302                      | DHT22   | Aosong           | Humidity/temperature sensor     | RH, T          | single-wire       | Aosong*AM2302_DHT22*...                    |
+| AM2303                      | –       | Aosong           | Humidity/temperature sensor     | RH, T          | single-wire       | Aosong*AM2303*... (2 docs)                 |
+| BMP180                      | –       | Bosch            | Barometric pressure             | P, T           | I2C               | Bosch*BMP180*...                           |
+| BMP280                      | –       | Bosch            | Barometric pressure             | P, T           | I2C / SPI         | Bosch*BMP280*...                           |
+| DS18B20                     | –       | Maxim            | Digital thermometer             | T              | 1-Wire            | Maxim*DS18B20*...                          |
+| HDC1008                     | –       | TI               | Humidity/temperature            | RH, T          | I2C               | TI*HDC1008*...                             |
+| HTU21D(F)                   | –       | TE / Meas. Spec. | Humidity/temperature            | RH, T          | I2C               | TE*HTU21D*...                              |
+| MAX31855                    | –       | Maxim            | Thermocouple converter (K-type) | T              | SPI               | Maxim*MAX31855*...                         |
+| MPL3115A2                   | –       | Freescale/NXP    | Altimeter / pressure            | P, altitude, T | I2C               | NXP*MPL3115A2*...                          |
+| SLHT5                       | –       | Sonbest          | Humidity/temperature            | RH, T          | 2-wire (DATA/SCK) | Sonbest*SLHT5*...                          |
+| TMP006                      | –       | TI               | IR thermopile (contactless)     | T              | I2C               | TI*TMP006*... (user guide)                 |
+| DS1052E/DS1102E (DS1000E/D) | –       | Rigol            | Digital oscilloscope            | –              | USB               | Rigol*DS1000E*... (datasheet + user guide) |
+```
+
+Fill in the details (supply voltage, ranges) yourself from the datasheets, **checking each
+value**. This table is also the seed for the MCP `specs.json` and for your evaluation questions.
+
+#### 4.5 Check extraction quality before indexing
+
+Datasheet values live in tables, and those break most easily. Spot-check 2–3 tables:
+
+```bash
+pdftotext -layout data/datasheets/sensors/Bosch_BMP280_pressure_datasheet.pdf - | grep -n -A15 -i "absolute accuracy"
+```
+
+If the rows come out scrambled, they will be scrambled in RAG too. That is the reason to try
+Tika or Docling extraction in step 8.
+
+**Results (done on 2026-12-03).** Open WebUI's default PDF loader is **pypdf**, not `pdftotext`,
+so the whole corpus was tested with pypdf 7.2 (compared with `pdftotext -layout` and pdfplumber):
+
+| Check | Result |
+|---|---|
+| Spec tables: BMP180 p.6, BMP280 p.8, MPL3115A2 p.5, DS18B20 resolution table, MAX31855 p.2 | **pypdf keeps each row together** (condition + value + unit on one line). Good for RAG. `pdftotext -layout` scrambles the Bosch tables, and pdfplumber splits merged cells. |
+| Scanned / empty pages | None. Every page has a text layer; a few near-empty pages are just figures or tables of contents. |
+| **Aosong AM2302 / AM2303 (3 PDFs)** | **Broken with pypdf:** about 95 % of output lines hold one or two characters ("Y / o / ur / s / p / e / c…"), so words like "Power supply" never appear. Embeddings and BM25 are useless on it. `pdftotext -layout` extracts these files correctly. |
+| **Maxim MAX31855** | Symbol-font bug in every extractor: **°C → "NC"** (168×), **µA → "FA"**, **µV → "FV"**. A search for "°C" misses all of these. (The 777 "�" characters are only a decorative footer line and are harmless.) |
+| Other 10 PDFs | OK (°C, ±, µ extracted correctly). |
+
+**Fix applied:** `fix_extraction.py` (project root) writes clean Markdown versions of the 4
+problem files to `data/datasheets/rag_text/`:
+- Aosong files: re-extracted with `pdftotext -layout`, with the repeated sales-contact footer removed.
+- MAX31855: `NC`→`°C`, `FA`→`µA`, `FV`→`µV`. The `DNC` (Do Not Connect) pin label is kept.
+
+```bash
+python3 fix_extraction.py      # re-run if the PDFs change
+```
+
+**Rule for step 8:** upload these 4 `.md` files **instead of** the matching PDFs. The PDFs stay in
+`sensors/` for humans and for the MCP server. Don't upload both versions, or the duplicate
+chunks crowd other documents out of the top-K.
+
+### Upload the datasheets to the VM
+
+The VM sits in a sandbox network that only Guacamole can reach, so plain `scp` from your laptop
+does not work. The VM **does** have outbound internet (`apt`, `docker pull` and `ollama pull`
+work). The options below go from most to least recommended.
+
+**Option A: Git (recommended).** This one route ships the corpus, the compose file and the code.
+
+1. On your laptop, put the project (with `data/`) in a **private** GitHub/GitLab repository.
+   The PDFs are only about 11 MB, so Git LFS is not needed. Make sure `.gitignore` contains
+   `.env`.
+    ```bash
+    cd ~/Documents/EPF/Gen-AI/vm-project
+    git init && echo ".env" >> .gitignore
+    git add . && git commit -m "Initial project with cleaned datasheet corpus"
+    git remote add origin git@github.com:<you>/datasheet-assistant.git && git push -u origin main
+    ```
+2. On the VM (through Guacamole), clone over HTTPS with a **fine-grained personal access
+   token** (read-only, this repository only) as the password:
+    ```bash
+    git clone https://github.com/<you>/datasheet-assistant.git ~/datasheet-assistant
+    ls ~/datasheet-assistant/data/datasheets/*/
+    ```
+    Later updates are just `git pull`. If you type the token, Guacamole paste is
+    CTRL+ALT+SHIFT → clipboard panel.
+
+**Option B: Download directly on the VM from the original source.** Several files came from the
+Adafruit CDN (`Sources.txt`), e.g.:
+
+```bash
+cd ~/datasheet-assistant/data/datasheets
+wget https://cdn-shop.adafruit.com/datasheets/1893_datasheet.pdf
+```
+
+This only works where you know the exact URL, and you then have to run the cleaning/rename
+script on the VM. It is fine as a fallback, but it is less reproducible than Git.
+
+**Option C: Upload through the Open WebUI web page.** This covers RAG only.
+In **Workspace → Knowledge → your collection → +**, upload the cleaned PDFs straight from your
+laptop's browser through `https://k2vm-XXX.mde.epf.fr`. This is the fastest way to get RAG
+working, but the files then live only inside the `open-webui` Docker volume. The MCP server
+(step 10) needs them on the VM's disk, so you would still have to copy them out:
+
+```bash
+docker exec open-webui ls /app/backend/data/uploads
+docker cp open-webui:/app/backend/data/uploads ~/datasheet-assistant/data/uploads_from_owui
+```
+
+Uploaded files get UUID prefixes, so use Option A for the canonical copy.
+
+After any of these, check that the files arrived intact:
+
+```bash
+cd ~/datasheet-assistant && find data/datasheets -name '*.pdf' | wc -l   # expect 14
+sha256sum data/datasheets/*/*.pdf    # compare with the same command on your laptop
+```
+
+Then, in **step 8**, create the Knowledge collection(s) from `data/datasheets/sensors` and
+`data/datasheets/instruments` (+ `INDEX.md`). In **step 10**, the MCP container mounts
+`./data/datasheets` read-only. Change the MCP code from `DATA.iterdir()` to `DATA.rglob("*.pdf")`
+because of the sub-folders.
+
+## 5. Docker Compose stack
+
+`.env` (run `chmod 600 .env`):
+
+```dotenv
+PUBLIC_URL=https://k2vm-XXX.mde.epf.fr
+WEBUI_SECRET_KEY=<openssl rand -hex 32>
+LLM_API_KEY=<course key for locallm.mde.epf.fr>
+MCP_API_KEY=<openssl rand -hex 32>
+```
+
+`docker-compose.yml`:
+
+```yaml
+services:
+    ollama:
+        image: ollama/ollama:latest
+        container_name: ollama
+        restart: unless-stopped
+        volumes: [ollama:/root/.ollama, ./modelfiles:/modelfiles:ro]
+        environment:
+            - OLLAMA_KEEP_ALIVE=30m # avoid 5-min unload seen in Lab 2
+            # - OLLAMA_DEBUG=1               # turn on when debugging (Lab 2)
+
+    open-webui:
+        image: backplane/open-webui:0 # cached mirror of ghcr.io/open-webui/open-webui (Lab 1)
+        container_name: open-webui
+        restart: unless-stopped
+        depends_on: [ollama]
+        volumes: [open-webui:/app/backend/data]
+        environment:
+            - OLLAMA_BASE_URL=http://ollama:11434
+            - WEBUI_URL=${PUBLIC_URL}
+            - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+            - ENABLE_SIGNUP=false # after you create the admin account
+        # extra_hosts: ["host.docker.internal:host-gateway"]   # only for native Ollama, option 3(a)
+
+    n8n:
+        image: docker.n8n.io/n8nio/n8n
+        container_name: n8n
+        restart: unless-stopped
+        volumes: [n8n_data:/home/node/.n8n]
+        environment:
+            - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+            - N8N_RUNNERS_ENABLED=true
+            - N8N_PROXY_HOPS=1
+            - N8N_PATH=/n8n/
+            - N8N_EDITOR_BASE_URL=${PUBLIC_URL}/n8n/
+            - WEBHOOK_URL=${PUBLIC_URL}/n8n/
+            - GENERIC_TIMEZONE=Europe/Paris
+
+    datasheet-mcp:
+        build: ./mcp
+        container_name: datasheet-mcp
+        restart: unless-stopped
+        volumes: [./data/datasheets:/data:ro]
+        environment:
+            - MCP_API_KEY=${MCP_API_KEY}
+            - MCP_ALLOWED_HOSTS=datasheet-mcp:8000
+        # no "ports:" on purpose: only reachable inside the Docker network
+
+    nginx:
+        image: nginx:stable
+        container_name: nginx
+        restart: unless-stopped
+        ports: ["80:80"]
+        volumes: [./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro]
+        depends_on: [open-webui, n8n]
+
+volumes: { ollama: {}, open-webui: {}, n8n_data: {} }
+```
+
+`nginx/default.conf` (Open WebUI needs WebSockets; uploads need a large body size):
+
+```nginx
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+    listen 80;
+    client_max_body_size 100M;
+
+    location /n8n/ {
+        proxy_pass http://n8n:5678;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_buffering off;
+    }
+
+    location / {
+        proxy_pass http://open-webui:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 600s;          # CPU inference is slow
+    }
+}
+```
+
+Start the stack and check it:
+
+```bash
+cd ~/datasheet-assistant
+docker compose config --quiet && docker compose up -d --build
+docker compose ps
+docker compose logs --tail 30 open-webui
+curl -I http://localhost/                    # expect 200 from Open WebUI
+```
+
+Then open `https://k2vm-XXX.mde.epf.fr`. **Create the admin account immediately.** The first
+user to sign up becomes admin. Then set `ENABLE_SIGNUP=false` and run `docker compose up -d`.
+
+> If n8n under `/n8n/` gives trouble, use this fallback: briefly change nginx `location /` to
+> point to n8n while you build workflows, or ask the teacher for a second routed port. Webhooks
+> called by Open WebUI **from inside the VM** can always use `http://n8n:5678/...` directly.
+
+## 6. Models
+
+**Local CPU Ollama:** use small models only.
+
+```bash
+docker exec -it ollama ollama pull llama3.2:3b          # supports tool calling (Lab 5)
+docker exec -it ollama ollama pull qwen2.5:3b           # alternative with good tool calling
+docker exec -it ollama ollama pull nomic-embed-text     # embedding model for RAG
+```
+
+**Shared EPF GPU:** use bigger models for demos and evaluation. Go to Open WebUI → **Admin
+Settings → Connections → Ollama API**. Add a connection with URL
+`https://locallm.mde.epf.fr/ollama` (no `/api` or `/v1`) and API key `LLM_API_KEY` (without
+`Bearer`). For n8n, the lab GPU node is `http://10.3.50.48:11434`.
+
+Record RAM, CPU, time to answer and tokens/s for each backend, as in your Lab 1 report.
+
+## 7. Baseline: system prompt / Modelfile (Lab 2)
+
+Create `modelfiles/Modelfile.datasheet`:
+
+```
+FROM llama3.2:3b
+PARAMETER temperature 0.1
+PARAMETER num_ctx 8192
+SYSTEM """You are DatasheetBot, a technical assistant for the electronic parts and sensors used at EPF
+(DHT22/AM2302/AM2303, DS18B20, BMP180, BMP280, HTU21D, HDC1008, SHT/SLHT5, MAX31855, TMP006,
+Rigol DS1000E oscilloscope, ...).
+Rules:
+1. Answer only from the provided datasheet context. Quote the value WITH its unit and conditions
+   (supply voltage, temperature, min/typ/max).
+2. Always cite the source document (and page/section if available).
+3. If the information is not in the context, say "Not found in the available datasheets" — never guess.
+4. Never compute numbers mentally: use the calculation tool when it is available.
+5. For wiring/troubleshooting, give numbered steps and mention safety limits (absolute maximum ratings).
+6. Be concise. Use tables when comparing parts."""
+```
+
+```bash
+docker exec -it ollama ollama create datasheet-bot -f /modelfiles/Modelfile.datasheet
+```
+
+This model is the **"pre-prompting only" baseline**. Evaluate it before adding RAG (step 12).
+Lab 2 showed that small models still invent numbers, so rule 4 and the tools below matter.
+
+## 8. RAG on the datasheets (Lab 4)
+
+1. **Admin Settings → Documents:**
+    - Embedding engine Ollama, model `nomic-embed-text`.
+    - **Hybrid search ON** (BM25 + vectors). Part numbers like "BMP280" match much better with BM25.
+      Add a reranker if RAM allows.
+    - Chunk size about 800–1000 and overlap about 150–200. Datasheet tables break with small chunks.
+    - Top-K about 5.
+    - Content extraction: try the default first. If tables come out badly, switch to
+      **Apache Tika** (the existing `out*.html` files show Tika output) or **Docling**, each as an
+      extra container.
+    - Write down every setting. These are the "custom RAG parameters" you compare in the report.
+2. **Workspace → Knowledge → +:** create the collection `Industrial Datasheets` and upload
+   `data/datasheets/*`, i.e. the PDFs **except** the 3 Aosong PDFs and the MAX31855 PDF. Use the
+   4 cleaned files in `data/datasheets/rag_text/` instead (see step 4.5), and add `INDEX.md`.
+3. **Workspace → Models → +:** create **"Datasheet Assistant"** with base model `datasheet-bot`
+   (or a GPU model). Attach the Knowledge collection and enable citations.
+4. Test with questions whose answers you know, for example "What is the supply voltage range of
+   the BMP280?" or "What is the DS18B20 accuracy between −10 °C and +85 °C?" Check the cited chunk.
+
+## 9. Open WebUI Tools (Lab 4, Exercise 2)
+
+Go to **Workspace → Tools → +** and create a small Python tool, for example
+`owui-tools/engineering_calc.py`, with these deterministic functions:
+
+- `convert_units(value, from_unit, to_unit)`: °C/°F/K, hPa/Pa/mmHg, mV/V.
+- `pressure_to_altitude(pressure_hpa, sea_level_hpa=1013.25)`: the BMP180/280 formula.
+- `dew_point(temp_c, rh)`: useful for the humidity sensors.
+- `thermocouple_resolution(...)` or similar for the MAX31855.
+
+Also look at 2–3 community tools (<https://docs.openwebui.com/features/plugin/tools/>), such as
+a calculator or a web scraper for manufacturer pages. Enable the tool on the Datasheet Assistant
+model and set **Function calling = Native**. This answers the Lab 2 lesson: let code calculate
+and let the LLM explain.
+
+## 10. MCP server for structured datasheet access (Lab 4, Exercises 3–7)
+
+The MCP server exposes **read-only, typed tools** on top of the datasheet corpus. Pin the SDK as
+in the lab (`mcp==1.27.2`; v2 uses different classes).
+
+`mcp/requirements.txt`
+
+```
+mcp==1.27.2
+pypdf
+uvicorn
+```
+
+`mcp/server.py` (skeleton):
+
+```python
+import os, pathlib
+from mcp.server.fastmcp import FastMCP
+from pypdf import PdfReader
+
+DATA = pathlib.Path("/data")
+mcp = FastMCP("Datasheets", stateless_http=True, json_response=True,
+              host="0.0.0.0", port=8000)
+
+def _docs():
+    return sorted(p for p in DATA.iterdir() if p.suffix.lower() == ".pdf")
+
+@mcp.tool()
+def list_components() -> list[dict]:
+    """List every datasheet available (file name, page count)."""
+    return [{"file": p.name, "pages": len(PdfReader(p).pages)} for p in _docs()]
+
+@mcp.tool()
+def search_datasheet(component: str, query: str, max_hits: int = 5) -> list[dict]:
+    """Search one component's datasheet for a keyword (e.g. 'supply voltage'); returns page + snippet."""
+    hits = []
+    for p in _docs():
+        if component.lower() not in p.name.lower():
+            continue
+        for i, page in enumerate(PdfReader(p).pages, 1):
+            text = page.extract_text() or ""
+            idx = text.lower().find(query.lower())
+            if idx >= 0:
+                hits.append({"file": p.name, "page": i, "snippet": text[max(0, idx-200): idx+400]})
+            if len(hits) >= max_hits:
+                return hits
+    return hits
+
+# TODO: get_spec(component, parameter) backed by a small curated specs.json (min/typ/max/unit/page)
+# TODO: compare_sensors(components: list[str], parameter: str)
+
+if __name__ == "__main__":
+    mcp.run(transport="streamable-http")
+```
+
+Add **bearer-key authentication** (`MCP_API_KEY`) the way the Lab 4 notebook's server file does
+it, as ASGI middleware that returns 401 without the key. Keep `MCP_ALLOWED_HOSTS` set (a wrong
+host gives a 421 error).
+
+`mcp/Dockerfile`
+
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY server.py .
+CMD ["python", "server.py"]
+```
+
+Test, then connect:
+
+```bash
+docker compose up -d --build datasheet-mcp
+docker compose logs --tail 30 datasheet-mcp
+# from the Open WebUI container: must be reachable via the Docker network
+docker exec open-webui curl -s -o /dev/null -w "%{http_code}\n" http://datasheet-mcp:8000/mcp   # 401/406 = alive
+```
+
+- **Native MCP (recommended):** go to **Admin Settings → Integrations → External Tool Servers → +**. Set type **MCP Streamable HTTP**, URL `http://datasheet-mcp:8000/mcp`, Bearer auth with
+  `MCP_API_KEY`, and ID `datasheets`.
+- **Python bridge (lab comparison):** import the lab's `openwebui_tool.py`, then set the Valves
+  `MCP_URL` and `MCP_API_KEY`.
+- In a chat, expand the tool trace to prove the answer came from a real tool call. Take
+  screenshots of the schema discovery, a 401 with a wrong key, and a successful call.
+- Optional: also add Microsoft Learn MCP (`https://learn.microsoft.com/api/mcp`, Auth None) to
+  show that you can reuse an existing server.
+
+## 11. n8n troubleshooting agent (Lab 5)
+
+1. Open `https://k2vm-XXX.mde.epf.fr/n8n/` and create the n8n owner account.
+2. Build an **AI Agent** workflow:
+    - **Webhook trigger** (POST) receiving `{question, component}`.
+    - **AI Agent** node with an **Ollama Chat Model**. Credential URL: `http://ollama:11434`
+      (local) or `http://10.3.50.48:11434` (GPU). Use a tool-capable model such as `llama3.2`.
+    - Agent tools: **HTTP Request / MCP Client** to `http://datasheet-mcp:8000/mcp` (bearer key),
+      plus a **Code** node for calculations.
+    - Example flow: _symptom → identify component → fetch specs (MCP) → check against absolute
+      maximum ratings → return a numbered troubleshooting checklist_.
+    - **Respond to Webhook** with the answer.
+3. Open the example workflow JSON from Lab 5 and reverse-engineer it. Adapt it to the datasheet
+   use case.
+4. In Open WebUI, create a **Tool** that POSTs to the webhook. Inside the VM, use
+   `http://n8n:5678/n8n/webhook/<id>`. n8n may display a `localhost` URL, so rewrite it as Lab 5
+   explains.
+5. Create a custom Workspace model **"Datasheet Troubleshooter"** with this tool enabled at the
+   bottom of the model settings.
+6. Export the workflow JSON to `n8n/workflows/` and remove any credentials before committing.
+
+## 12. Evaluation methodology (required by CLAUDE.md)
+
+Define success criteria **before** comparing approaches.
+
+1. **Question set** (`eval/questions.csv`): about 40–60 questions with a ground-truth answer and
+   source page. Cover these categories:
+    - single spec lookup ("DS18B20 resolution options")
+    - spec with conditions (min/typ/max at a given voltage)
+    - cross-document comparison ("BMP180 vs BMP280 pressure accuracy")
+    - calculation (altitude from pressure, °F conversion)
+    - troubleshooting or wiring ("DHT22 returns NaN")
+    - **out-of-scope / unanswerable** questions, to test refusal and hallucination
+2. **Metrics:**
+    - exact numeric correctness, including unit
+    - correct source citation
+    - hallucination rate on unanswerable questions
+    - latency (seconds) and tokens/s
+    - optionally, LLM-as-judge scoring on the GPU model, plus a manual check of a sample
+3. **Configurations to compare:**
+    1. raw model
+    2. system prompt (Modelfile)
+    3.  - RAG (default settings)
+    4.  - RAG (tuned chunking, hybrid search)
+    5.  - Tools/MCP
+    6. n8n agent
+    7. optional LoRA model
+
+    Run each on local CPU and on the GPU model.
+
+4. Automate the runs with a script that calls the Open WebUI API
+   (`/api/chat/completions` with a user API key). This makes the runs reproducible. Save results
+   to `eval/results_<config>.csv`.
+
+## 13. Optional: LoRA / QLoRA fine-tuning (Lab 4 Medium article)
+
+The VM has no GPU, so **do not train on it**.
+
+1. Generate a Q/A dataset from the datasheets, from your eval questions (keep a held-out split),
+   and with a GPU LLM.
+2. Run QLoRA (HF `peft` + `trl`, or Unsloth) on Colab or the school GPU with `llama3.2:3b` as
+   the base model.
+3. Export a GGUF adapter or a merged GGUF. Import it with a Modelfile (`FROM llama3.2:3b` +
+   `ADAPTER ./adapter.gguf`) and run `ollama create`.
+4. Compare it with RAG in step 12. Expect fine-tuning to improve style and format but not exact
+   numeric recall. Discuss this in the report.
+
+## 14. Operations, security, and deliverables
+
+- **Persistence:** all state lives in Docker volumes. Back up before risky changes:
+    ```bash
+    docker run --rm -v open-webui:/v -v $PWD:/b alpine tar czf /b/owui-backup.tgz -C /v .
+    ```
+- **Logs:** `docker compose logs -f <service>`. Use `OLLAMA_DEBUG=1` to see context size and
+  token counts (Lab 2).
+- **Security:**
+    - Signup disabled.
+    - Ollama and MCP are not published.
+    - Use separate keys: Open WebUI key ≠ MCP key ≠ LLM_API_KEY.
+    - Keep `.env` out of Git (`echo .env >> .gitignore`).
+    - Restrict MCP and tool access to the owner or group.
+    - Never put passwords in reports. Your Lab 1 report contains an SSH password: change that
+      password.
+- **Resource sharing:** stay within 8 GB RAM and 4 vCPU unless the teacher approves more.
+- **Final checklist:**
+    - [ ] VM named `chatbot-NAME1-NAME2`; unused VMs deleted
+    - [ ] `https://k2vm-XXX.mde.epf.fr` serves Open WebUI; `/n8n/` serves n8n
+    - [ ] Datasheet Assistant model (prompt + RAG + tools/MCP) works with citations
+    - [ ] n8n troubleshooting agent callable from Open WebUI
+    - [ ] Evaluation results table comparing all configurations (CPU vs GPU)
+    - [ ] Report: problem statement, success criteria, architecture diagram, settings, results,
+          limits (hallucinations, tables in PDFs, latency), cost and energy discussion (Lab 1)
+    - [ ] Repo with compose, nginx, Modelfile, MCP server, tools, workflows and eval scripts;
+          no secrets

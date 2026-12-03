@@ -1,0 +1,2926 @@
+<?xml version="1.1" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml">
+    
+    <head>
+        
+        <meta name="pdf:PDFVersion" content="1.5"/>
+        
+        <meta name="pdf:docinfo:title" content="BMA150 data sheet Rev. 1.4"/>
+        
+        <meta name="xmp:CreatorTool" content="Microsoft® Office Word 2007"/>
+        
+        <meta name="pdf:hasXFA" content="false"/>
+        
+        <meta name="access_permission:modify_annotations" content="true"/>
+        
+        <meta name="dc:creator" content="wts3rt"/>
+        
+        <meta name="dcterms:created" content="2015-05-07T15:03:20Z"/>
+        
+        <meta name="dcterms:modified" content="2015-05-07T15:03:20Z"/>
+        
+        <meta name="dc:format" content="application/pdf; version=1.5"/>
+        
+        <meta name="pdf:docinfo:creator_tool" content="Microsoft® Office Word 2007"/>
+        
+        <meta name="access_permission:fill_in_form" content="true"/>
+        
+        <meta name="pdf:docinfo:modified" content="2015-05-07T15:03:20Z"/>
+        
+        <meta name="pdf:hasCollection" content="false"/>
+        
+        <meta name="pdf:encrypted" content="false"/>
+        
+        <meta name="dc:title" content="BMA150 data sheet Rev. 1.4"/>
+        
+        <meta name="Content-Length" content="1485419"/>
+        
+        <meta name="pdf:hasMarkedContent" content="true"/>
+        
+        <meta name="Content-Type" content="application/pdf"/>
+        
+        <meta name="access_permission:can_print_faithful" content="true"/>
+        
+        <meta name="pdf:docinfo:creator" content="wts3rt"/>
+        
+        <meta name="dc:language" content="de-DE"/>
+        
+        <meta name="pdf:producer" content="Microsoft® Office Word 2007"/>
+        
+        <meta name="access_permission:extract_for_accessibility" content="true"/>
+        
+        <meta name="access_permission:assemble_document" content="true"/>
+        
+        <meta name="xmpTPg:NPages" content="49"/>
+        
+        <meta name="pdf:hasXMP" content="false"/>
+        
+        <meta name="access_permission:extract_content" content="true"/>
+        
+        <meta name="access_permission:can_print" content="true"/>
+        
+        <meta name="X-TIKA:Parsed-By" content="org.apache.tika.parser.DefaultParser"/>
+        
+        <meta name="X-TIKA:Parsed-By" content="org.apache.tika.parser.pdf.PDFParser"/>
+        
+        <meta name="access_permission:can_modify" content="true"/>
+        
+        <meta name="pdf:docinfo:producer" content="Microsoft® Office Word 2007"/>
+        
+        <meta name="pdf:docinfo:created" content="2015-05-07T15:03:20Z"/>
+        
+        <title>BMA150 data sheet Rev. 1.4</title>
+        
+    </head>
+    
+    <body>
+        <div class="page">
+            <div class="ocr">Data sheet
+
+BMP280
+
+Digital Pressure Sensor
+
+Bosch Sensortec
+
+BMP280: Data sheet
+
+Document revision
+Document release date
+Document number
+
+Technical reference code(s)
+
+Notes
+
+BOSCH
+
+Invented for life
+
+1.14
+May 5", 2015
+BST-BMP280-DS001-11
+
+0273 300 416
+
+Data in this document are subject to change without notice. Product
+photos and pictures are for illustration purposes only and may differ from
+the real product’s appearance.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">ii Datasheet
+2) BOSCH BMP280 Digital Pressure Sensor Page 2
+
+BMP280
+
+DIGITAL PRESSURE SENSOR
+
+Key parameters
+
+Pressure range 300 ... 1100 hPa
+
+(equiv. to +9000...-500 m above/below sea level)
+Package 8-pin LGA metal-lid
+
+Footprint : 2.0 x 2.5 mm?, height: 0.95 mm
+Relative accuracy +0.12 hPa, equiv. to +i m
+(950 ... 1050hPa @25°C)
+Absolute accuracy typ. +1 hPa
+
+(950 ...1050 hPa, 0 ...+40 °C)
+
+Temperature coefficient offset 1.5 Pa/K, equiv. to 12.6 cm/K
+(25 ... 40°C @900hPa)
+
+Digital interfaces I2C (up to 3.4 MHz)
+
+SPI (3 and 4 wire, up to 10 MHz)
+Current consumption 2.7uA @ 1 Hz sampling rate
+Temperature range -40 ... +85 °C
+
+ROHS compliant, halogen-free
+MSL i
+
+Typical applications
+
+Enhancement of GPS navigation
+
+(e.g. time-to-first-fix improvement, dead-reckoning, slope detection)
+Indoor navigation (floor detection, elevator detection)
+
+Outdoor navigation, leisure and sports applications
+
+Weather forecast
+
+Health care applications (e.g. spirometry)
+
+Vertical velocity indication (e.g. rise/sink speed)
+
+Target devices
+
+Handsets such as mobile phones, tablet PCs, GPS devices
+Navigation systems
+
+Portable health care devices
+
+Home weather stations
+
+Flying toys
+
+Watches
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+Bosch Sensortec
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 3
+
+General Description
+
+Robert Bosch is the world market leader for pressure sensors in automotive and consumer
+applications. Bosch’s proprietary APSM (Advanced Porous Silicon Membrane) MEMS
+manufacturing process is fully CMOS compatible and allows a hermetic sealing of the cavity in
+an all silicon process. The BMP280 is based on Bosch’s proven Piezo-resistive pressure sensor
+technology featuring high EMC robustness, high accuracy and linearity and long term stability.
+
+The BMP280 is an absolute barometric pressure sensor especially designed for mobile
+applications. The sensor module is housed in an extremely compact 8-pin metal-lid LGA
+package with a footprint of only 2.0 x 2.5mm?’ and 0.95 mm package height. Its small
+dimensions and its low power consumption of 2.7 uA @1Hz allow the implementation in battery
+driven devices such as mobile phones, GPS modules or watches.
+
+As the successor to the widely adopted BMP180, the BMP280 delivers high performance in all
+applications that require precise pressure measurement. The BMP280 operates at lower noise,
+supports new filter modes and an SPI interface within a footprint 63% smaller than the BMP180.
+
+The emerging applications of in-door navigation, health care as well as GPS refinement require
+a high relative accuracy and a low TCO at the same time. BMP180 and BMP280 are perfectly
+suitable for applications like floor detection since both sensors feature excellent relative
+accuracy is +0.12 hPa, which is equivalent to +1 m difference in altitude. The very low offset
+temperature coefficient (TCO) of 1.5 Pa/K translates to a temperature drift of only 12.6 cm/K.
+Please contact your regional Bosch Sensortec partner for more information about software
+packages enhancing the calculation of the altitude given by the BMP280 pressure reading.
+
+Table 1: Comparison between BMP180 and BMP280
+
+Parameter BMP1i80 BMP280
+Footprint 3.6 x 3.8mm 2.0 x 2.5 mm
+Minimum Vpp 1.80 V 1.71 V
+Minimum Voppio 1.62 V 1.20 V
+Current consumption @3 Pa RMS noise 12 pA 2.7 uA
+RMS Noise 3 Pa 1.3 Pa
+Pressure resolution 1Pa 0.16 Pa
+Temperature resolution 0.1°C 0.01°C
+Interfaces l2C peeeiaba and aa
+Measurement modes Only P or T, forced P&amp;T, forced or periodic
+Measurement rate up to 120 Hz up to 157 Hz
+Filter options None Five bandwidths
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">7, Datasheet
+© BOSCH BMP280 Digital Pressure Sensor
+
+Page 4
+
+Index of Contents
+
+1. SPECIFICATION
+
+2. ABSOLUTE MAXIMUM RATINGS
+
+3. FUNCTIONAL DESCRIPTION
+
+3.1 BLOCK DIAGRAM ........ssccssccssscscccsccsscescescesseescescesceessescescescescensees
+3.2 POWER MANAGEMENT. ......cseccssccssccssscsscssccscescescessessescescescenscencees
+3.3 MEASUREMENT FLOW ........ccccssccssccssccsccsccsccsccsscescesceeseescescesceusees
+
+3.3.1 PRESSURE MEASUREMENT .........ccessscceesssrceeesssnceceessneeeesseneeceeseneesesseneseessaees
+3.3.2 TEMPERATURE MEASUREMENT .......cccccccccsessssserecceceeeessssseeecceceeseesssseeeeeeeeees
+3.3.3 IIR FILTER... ccsccessecesseccsseecssseeesssscessesesseessssssesssscessescesescsssssessssssssesensesosues
+
+3.4 FILTER SELECTION ........cccccssscssscesccsccsscsccesccsscescescescesceescesscesscessees
+3.5 NOISE .......ccccseccssscscccsccesccescesccscescessseessessescescescescescescesscesscensees
+3.6 POWER MODES .......ccsccccssccccscscesccecscsceescevscsceescevscscescssescseessceuscsenees
+
+3.6.1 SLEEP MODE..........ceessssseeccccceesessssseneceeceeceesesseneceeeeeeeesesseeaeeeeeeseesesneeeeeseeees
+3.6.2 FORCED MODE.........csssssseccccceesessssneecceeeesessssseneceeceesesssseneceeeeeseesssseneeeeeeeees
+3.6.3 NORMAL MODE........ccssssseccceceeeessssteeecceceecessesseeeceeceeseesesneeaceeeeeseeeesneeeeeeeeees
+3.6.4 MODE TRANSITION DIAGRAM. ........:ssecccccceesessssseeeceeceeecesssseeeceeeeeseeseseeeceeeeeees
+
+3.7 CURRENT CONSUMPTION.......cscccssccssccssccsccsscscescesscesceescescescesscessees
+3.8 MEASUREMENT TIMINGS........ccccsecccsssscessscecscscesescecscscessceescscessscesecseuees
+
+3.8.1 MEASUREMENT TIME .......ccccccscsssssercccceeecesessneecceceeeeessseeeceeeeeseessseeeeeeeeeees
+3.8.2 MEASUREMENT RATE IN NORMAL MODE..........ssscccccccessssssseecccceeeeesssssneceeeeeees
+
+3.9 DATA READOUT .......cccsccssscsssccsccesccesscscessccsccescescescesscescesscesscesscensees
+3.10 DATA REGISTER SHADOWING .......cscccssscssccssccssccssccnscescesscescesscesscensees
+3.11 OUTPUT COMPENSATION .......ccssccccsssccssscccscscesccecscscescsceescscessscesscseuees
+
+3.11.1 COMPUTATIONAL REQUIREMENTS ..........cscsssseeeccccceecessseeccccceseeeesseeeceeceeeeees
+3.11.2 TRIMMING PARAMETER READOUT .........ccccsssssssssssssssssssssssssessseseeeeeseeeeeeeeeees
+3.11.3 COMPENSATION FORMULA........cccscscssssssscssssssssssssssssssceceeeseeeeeeeseseeeeeeeeeeees
+
+3.12 CALCULATING PRESSURE AND TEMPERATURE......ccssccssscssccssccesceesceesces
+
+4. GLOBAL MEMORY MAP AND REGISTER DESCRIPTION
+
+4.1 GENERAL REMARKS ........cccccsscsccssccecscsccssscesscecscccescscesscsesscscesescesscseuees
+4.2 MEMORY MAP ........ccssccscccssccssccssccsscesscesscesscesscesscesscesscesscesseesseesseesseeess
+
+4.3.4 REGISTER OXFA “CTRL_MEAS”......ccssccccessssccesssscecessssceccessesecesssusecessseeeceesanes
+4.3.5 REGISTER OXF5 “CONFIG” ......cscccccessscccsssssccesssseecesssececsesueeceesueecesseeeeceseanes
+4.3.6 REGISTER OXF7...0XF9 “PRESS” (_MSB, _LSB, _XLSB) ..sccccssccsesseeessseeeseeeeees
+4.3.7 REGISTER OXFA...OXFC “TEMP” (_MSB, _LSB, _XLSB)...sccccssscsessecessceesseeeeees
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">ii Datasheet
+2) BOSCH BMP280 Digital Pressure Sensor Page 5
+
+5. DIGITAL INTERFACES 28
+5.1 INTERFACE SELECTION ........ccccccccccccccecececeeecceeceeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeees 28
+5.2 I2C INTERFACE.......ccccccccscceccecccceeeeeecceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeess 28
+
+5.2.1 |2C WRITE... cccesssccccesscecesssececeessneceesseneceesssncesesssaeeeeesacesessneeeessaeeesesaceseesaeesessaeeesesseeeseessaeeee® 29
+5.2.2 |2C READ 20... ssccccessscccessscecesssncecesssneceessncesessseceeessacesessacesessneeceessaceseesaceseesaeeseessaeeeeeseeesesseseee® 29
+5.3 SPLINTERFACE.......cccsssssccessssscccesesssceccessseeeccseseseeccseseeeeceesaeecceesseeeeesesseeeeseesaseseeeeaeeeeeeses 30
+5.3.1 SPIWRITE ..c.ccsscscsesessssecesesessscesessscesesesescscesessscscesesesssacsesesessesesescesesessscsacsessscseseseceseseseseeseseeeeeeas 31
+5.3.2 SPI READ .o.csscssssssesessssesesessssecesesssccesessssscesesescscesesessscesesessssssesssceaesesescsacsesesceseseseeceaeseseeeeseseeeeaeas 31
+5.4 INTERFACE PARAMETER SPECIFICATION ......cccecceceececeececeeecceecceeeececeeceeeeeeeceeeeeeeeeeeeeeeeeeeeeeee es 32
+5.4.1 GENERAL INTERFACE PARAMETERG.......ssscccssssscceessssceeessseceeesssneeeesssnceeeeseceeeesaeeeeeseeeseesseeeseeseeeees 32
+5.4.2 |2C TIMINGS ......cesesccccessscccessscecessseeccesseneesessencesessseeeeesssacesecsneecessaeeeeeseeesesseeesesseeeseeseaeesensseeeee® 32
+5.4.3 SPI TIMINGS .......cssccccessscccessscccessseceesssncecessncesessaeeeessseceseessesecesssneeeeesseeesessesesesseeeeeeseeeeseesneeees 33
+
+6. PIN-FOUT AND CONNECTION DIAGRAM 35
+G.1 PIN-OUT ......eeeeeeeeeccccccceceecccececcceceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee ss 35
+6.2 CONNECTION DIAGRAM 4-WIRE SPI .......cceeeeceecececccecccccececcceccececcceceeeececcceeceeceeeeeeeeeeeeeeeeeeee es 36
+6.3 CONNECTION DIAGRAM 3-WIRE SPI ......::cccsscccsesecceesecceeseeeeesseecssaeeceeaeeceseeceeaeecessaeeeseaeeeseaes 37
+6.4 CONNECTION DIAGRAM [7C.....escccscscsscscsscscssescsscscsscsesecscsecscsscsesscsesscscsecsesecsesscsesecsesecseseeees 38
+
+7. PACKAGE, REEL AND ENVIRONMENT..............ccsssssssssssccsssssssssssssscssssssssccssssscsscssssssssssscssoes 39
+7.1 OUTLINE DIMENSIONS ........ccsscccsesccessecceescecesseeeeeseeeessaeecseaeeceeseeceeseeceesueceeseeeseeneeeeeaeeeseaeers 39
+7.2 LANDING PATTERN RECOMMENDATION ........ccccsesssssssecccccccceesssssccccccccceesssesscecccceeeeeeseseeseeeees 40
+7.3 MARKING.......ccceeeeeseesseseseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee es 41
+
+7.3.1 MASS PRODUCTION DEVICES .......ccccccsssssssseeccccccseessseeccccecseeessseesccessseeessseececessseeeesseesceessseeaaseeseeeeees 41
+7.3.2 ENGINEERING SAMPLES........sssssssccccccsccessseeecccccsseeessesecceceseeeesseeeccesssseesssescecessseueasseeeccessseaaaseeseeeeees 41
+7.4 SOLDERING GUIDELINES .......ccscccessscceesecceeseecceseeeceseecessaeecesseecseaeecseaeeceeseeceeueeeeeeeeseeaeeeeeaeees 42
+7.5 TAPE AND REEL SPECIFICATION .......scssceceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee es 43
+7.5.1 DIMENSIONS .....escscesssesesescesecesescscesesescscesesesescscesesesessesessscesesesesessesesesseaeaeseseeaeaeseseeaeaeseeeaeseeeeeeaeaes 43
+7.5.2 ORIENTATION WITHIN THE REEL........cesssccceessncceesssnceeceessccesessnceeseesneeesessneeesessneeeseesneeesersaeeesersaeeeseess 43
+7.6 MOUNTING AND ASSEMBLY RECOMMENDATIONS .......ccccceeeeeeeeeeeeceecceceeeceecceceeeeeeeeceeeeeeeeeeeeees 44
+7.7 ENVIRONMENTAL SAFETY .......ccccceeececeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeess 44
+7.7.1 ROHS woo eecccssssseeecccceeeesssssnecceceeesssssseeecceeeesesssseeeceeceeeesssssaeeceeseesesesssaeeceeesesessenaeeceessesseeesaaeeees 44
+7.7.2 HALOGEN CONTENT .ceccccssesesesesesesesesescscscscsesesescscscsesesesesesesesescsssasseseseseseseaeseseaesescecsessseenenensneesees 44
+7.7.3 INTERNAL PACKAGE STRUCTURE ..ssscscscsssesessscsescscscscscscscsesescscscecsaseseseseseseseseseseseseseseseseseeeeneenenees 44
+
+8. APPENDIX 1: COMPUTATION FORMULAE FOR 32 BIT SYSTEMS 44
+8.1 COMPENSATION FORMULA IN FLOATING POINT ......ccccssscscescecccccecccccecccceccccceceecceceeeceseceeeeeeeees 44
+8.2 COMPENSATION FORMULA IN 32 BIT FIXED POINT ........:sssssssccccccecceesssssscecccceeeeeesssseceseceeeeeeees 45
+
+9. LEGAL DISCLAIMER 47
+9.1 ENGINEERING SAMPLES. ......ccccececceececesecsceeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee es 47
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">i Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 6
+
+9.2 PRODUCT USE .......cccsscsscccssccsccesccesccsccesccsceescesccescesceescesceusceescesceeseeuseeeseeseesseesscesseessees A7
+9.3 APPLICATION EXAMPLES AND HINTS ......scccssccssscssccssccsccescenscenscescenscesceesceccescesscesscesscencees 47
+10. DOCUMENT HISTORY AND MODIFICATION +00 48
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page /
+
+1. Specification
+If not stated otherwise,
+
+e All values are valid over the full voltage range
+
+e All minimum/maximum values are given for the full accuracy temperature range
+
+e Minimum/maximum values of drifts, offsets and temperature coefficients are +30 values
+over lifetime
+
+e Typical values of currents and state machine timings are determined at 25 °C
+
+e Minimum/maximum values of currents are determined using corner lots over complete
+temperature range
+
+e Minimum/maximum values of state machine timings are determined using corner lots
+over 0...+65 °C temperature range
+
+The specification tables are split into pressure and temperature part of BMP280
+
+Table 2: Parameter specification
+
+Parameter Symbol Condition Min Typ Max Units
+Operating temperature T operational “40 25 +85 °C
+A
+Valle full accuracy 0 +65
+Opevelulys Beesuite P full accuracy 300 1100 hPa
+range
+Sensor supply voltage Vop ripple max. 50mVpp 1.71 1.8 3.6 V
+Interface supply voltage Vopio 1.2 1.8 3.6
+1 Hz forced mode,
+pressure and
+Supply current lpp,LP temperature, lowest 2.8 4.2 yA
+power
+Peak current lpeak during pressure 720 1120 yA
+measurement
+Current at temperature
+measurement loot aa Ee
+Sleep current’ lops- 25°C 0.1 0.3 yA
+Standby current
+(inactive period of lppsB 25°C 0.2 0.5 yA
+normal mode) ”
+Relative accuracy 700 ... 900hPa +0.12 hPa
+pressure Avel oe AIS
+Vop = 3.3V i +1.0 m
+1 Typical value at VDD = VDDIO = 1.8 V, maximal value at VDD = VDDIO = 3.6 V.
+2 Typical value at VDD = VDDIO = 1.8 V, maximal value at VDD = VDDIO = 3.6 V.
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 8
+
+Offset temperature TCO 900hPa +1.5 Pa/kK
+coefficient 25...40°C 12.6 cm/K
+Dox 9000. eee +17 hPa
+Absolute accuracy uo
+pressure
+Du 300" roe +1.0 hPa
+Resolution of RP Pressure 0.0016 hPa
+output data in ultra high t
+resolution mode R Temperature 0.01 °C
+Full bandwidth, ultra 1.3 Pa
+Vp full high resolution
+See chapter 3.5 11 cm
+Noise in pressure
+Lowest bandwidth, 0.2 Pa
+Vp filtered ultra high resolution
+See chapter 3.5 1.7 cm
+Absolute accuracy AT @ 25°C 40.5 °C
+temperature’ 0... +65 °C +1.0 °C
+Pa/
+PSRR (DC) PSRR full Vpp range +0.005 mV
+Long term stability’ APstab 12 months +1.0 hPa
+. Minimum solder
+Solder drifts height 50 um -0.5 +2 hPa
+Time to first
+. communication after
+Start-up time tstartup both Vop &gt; 1.58V and 2 ms
+Vppio &gt; 0.65V
+Possible sampling rate lisemmpitc es ae 157 182 tbd° Hz
+Standby time accuracy Atetandby +5 +25 %
+
+3 Temperature measured by the internal temperature sensor. This temperature value depends on the PCB temperature, sensor
+element self-heating and ambient temperature and is typically above ambient temperature.
+
+4 Long term stability is specified in the full accuracy operating pressure range 0 ... 65°C
+
+° Depends on application case, please contact Application Engineer for further questions
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">fi Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 9
+2. Absolute maximum ratings
+The absolute maximum ratings are provided in Table 3.
+Table 3: Absolute maximum ratings
+Parameter Condition Min Max Unit
+Voltage at any supply pin Vpp and Vppio Pin -0.3 4.25 V
+Voltage at any interface pin -0.3 Vppio + 0.3 V
+Storage Temperature s 65% rel. H. -45 +85 °C
+Pressure 0 20 000 hPa
+HBM, at any Pin +2 kV
+ESD CDM +500 V
+Machine model +200 V
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Gi Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 10
+
+3. Functional description
+
+The BMP280 consists of a Piezo-resistive pressure sensing element and a mixed-signal ASIC.
+The ASIC performs A/D conversions and provides the conversion results and sensor specific
+compensation data through a digital interface.
+
+BMP280 provides highest flexibility to the designer and can be adapted to the requirements
+regarding accuracy, measurement time and power consumption by selecting from a high
+number of possible combinations of the sensor settings.
+
+BMP280 can be operated in three power modes (see chapter 3.6):
+
+e sleep mode
+e normal mode
+e forced mode
+
+In sleep mode, no measurements are performed. Normal mode comprises an automated
+perpetual cycling between an active measurement period and an inactive standby period. In
+forced mode, a single measurement is performed. When the measurement is finished, the
+sensor returns to sleep mode.
+
+A set of oversampling settings is available ranging from ultra low power to ultra high resolution
+setting in order to adapt the sensor to the target application. The settings are predefined
+combinations of pressure measurement oversampling and temperature measurement
+oversampling. Pressure and temperature measurement oversampling can be_ selected
+independently from 0 to 16 times oversampling (see chapter 3.3.1 and 3.3.2):
+
+Temperature measurement
+Ultra low power
+
+Low power
+
+Standard resolution
+
+High resolution
+
+Ultra high resolution
+
+BMP280 is equipped with a built-in IIR filter in order to minimize short-term disturbances in the
+output data caused by the slamming of a door or window. The filter coefficient ranges from 0
+(off) to 16.
+
+In order to simplify the device usage and reduce the high number of possible combinations of
+power modes, oversampling rates and filter settings, Bosch Sensortec provides a proven set of
+recommendations for common use-cases in smart-phones, mobile weather stations or flying
+toys (see chapter 3.4):
+
+Handheld device low-power (e.g. smart phones running Android)
+Handheld device dynamic (e.g. smart phones running Android)
+Weather monitoring (setting with lowest power consumption)
+Elevator / floor change detection
+
+Drop detection
+
+Indoor navigation
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 11
+
+3.1 Block diagram
+Figure 1 shows a simplified block diagram of the BMP280:
+
+Vo 5 Vppio
+Voltage Voltage
+regulator reference
+(analog &amp;
+digital) nso!
+n
+Pressure/
+temperature Analog |_| apc 3/4) sD0
+sensing front-end Logic «| LLY
+element
+t+] SCK
+a
+Cc
+e
+OSC|POR|NVM CSB
+(oscpor|NvM) [°F
+
+GND—
+Figure 1: Block diagram of BMP280
+
+3.2 Power management
+
+The BMP280 has two separate power supply pins
+e Vpp is the main power supply for all internal analog and digital functional blocks
+e Vppio is a Separate power supply pin, used for the supply of the digital interface
+
+A power-on reset generator is built in which resets the logic circuitry and the register values
+after the power-on sequence. There are no limitations on slope and sequence of raising the Vpp
+and Vppio levels. After powering up, the sensor settles in sleep mode (see 3.6.1).
+
+Warning. Holding any interface pin (SDI, SDO, SCK or CSB) at a logical high level when Voppio is
+switched off can permanently damage the device due caused by excessive current flow through
+the ESD protection diodes.
+
+If Vppio is supplied, but Vpp is not, the interface pins are kept at a high-Z level. The bus can
+therefore already be used freely before the BMP280 Vpp supply is established.
+
+3.3 Measurement flow
+
+The BMP280 measurement period consists of a temperature and pressure measurement with
+selectable oversampling. After the measurement period, the data are passed through an
+optional IIR filter, which removes short-term fluctuations in pressure (e.g. caused by slamming a
+door). The flow is depicted in the diagram below.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Gi Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 12
+
+Start
+measurement cycle
+
+y
+Measure temperature
+(oversampling set by osrs_t;
+skip if osrs_t = 0)
+
+IIR filter enabled? No
+
+Yes
+i V
+Measure pressure Copy ADC values
+(oversampling set by osrs_p; to filter memory
+skip if osrs_p = 0) (initalises IIR filter)
+Yes
+
+y
+
+Copy filter memory
+to output registers
+
+Update filter memory using
+filter memory, ADC value
+and filter coefficient
+
+Y
+
+A
+End
+measurement cycle
+
+Figure 2: BMP280 measurement cycle
+
+The individual blocks of the diagram above will be detailed in the following subchapters.
+
+3.3.1 Pressure measurement
+
+Pressure measurement can be enabled or skipped. Skipping the measurement could be useful
+if BMP280 is used as temperature sensor. When enabled, several oversampling options exist.
+Each oversampling step reduces noise and increases the output resolution by one bit, which is
+stored in the XLSB data register OxF9. Enabling/disabling the measurement and oversampling
+settings are selected through the osrs_p[2:0] bits in control register OxF4.
+
+Table 4: osrs_p settings
+
+Pressure Typical pressure Recommended
+Oversampling setting ; 4 temperature
+oversampling resolution F
+oversampling
+Skipped
+Pressure measurement
+ehiseed (output set to - As needed
+0x80000)
+Ultra low power x1 16 bit / 2.62 Pa x1
+Low power x2 17 bit/1.31 Pa x1
+Standard resolution x4 18 bit / 0.66 Pa x1
+High resolution x8 19 bit / 0.33 Pa x1
+Ultra high resolution x16 20 bit / 0.16 Pa x2
+
+In order to find a suitable setting for osrs_p, please consult chapter 3.4.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 13
+
+3.3.2 Temperature measurement
+
+Temperature measurement can be enabled or skipped. Skipping the measurement could be
+useful to measure pressure extremely rapidly. When enabled, several oversampling options
+exist. Each oversampling step reduces noise and increases the output resolution by one bit,
+which is stored in the XLSB data register OxFC. Enabling/disabling the temperature
+measurement and oversampling setting are selected through the osrs_t[2:0] bits in control
+register OxF4.
+
+Table 5: osrs_t settings
+
+osrs_t[2:0] Temperature oversampling Typical temperature
+
+resolution
+Skipped
+
+000 (output wet to 0x80000) 7
+
+001 x1 16 bit / 0.0050 °C
+
+010 x2 17 bit / 0.0025 °C
+
+011 x4 18 bit / 0.0012 °C
+
+100 x8 19 bit / 0.0006 °C
+101, 110, 111 x16 20 bit / 0.0003 °C
+
+It is recommended to base the value of osrs_t on the selected value of osrs_p as per Table 4.
+Temperature oversampling above ~2 is possible, but will not significantly improve the accuracy
+of the pressure output any further. The reason for this is that the noise of the compensated
+pressure value depends more on the raw pressure than on the raw temperature noise.
+Following the recommended setting will result in an optimal noise-to-power ratio.
+
+3.3.3 IIR filter
+
+The environmental pressure is subject to many short-term changes, caused e.g. by slamming of
+a door or window, or wind blowing into the sensor. To suppress these disturbances in the output
+data without causing additional interface traffic and processor work load, the BMP280 features
+an internal IIR filter. It effectively reduces the bandwidth of the output signals®. The output of a
+next measurement step is filter using the following formula:
+
+data filtered _old-(filter _coefficient—1)+data ADC
+filter _ coefficient
+
+data _ filtered =
+
+’
+
+where data_filtered_old is the data coming from the previous acquisition, and data_ADC is the
+data coming from the ADC before IIR filtering.
+
+The IIR filter can be configured using the filter[2:0] bits in control register OxF5 with the following
+options:
+
+° Since most pressure sensors do not sample continuously, filtering can suffer from signals with a frequency higher than the
+sampling rate of the sensor. E.g. environmental fluctuations caused by windows being opened and closed might have a frequency
+&lt;5 Hz. Consequently, a sampling rate of ODR = 10 Hz is sufficient to obey the Nyquist theorem.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 14
+
+Table 6: filter settings
+
+Samples to reach 275 %
+
+Filter coefficient
+of step response
+
+Filter off 1
+2 2
+4 5
+8 11
+16 22
+
+In order to find a suitable setting for filter, please consult chapter 3.4.
+
+When writing to the register filter, the filter is reset. The next value will pass through the filter
+and be the initial memory value for the filter. If temperature or pressure measurement is
+skipped, the corresponding filter memory will be kept unchanged even though the output
+registers are set to 0x80000. When the previously skipped measurement is re-enabled, the
+output will be filtered using the filter memory from the last time when the measurement was not
+skipped.
+
+3.4 Filter selection
+In order to select optimal settings, the following use cases are suggested:
+
+Table 7: Recommended filter settings based on use cases
+
+IIR RMS
+Over- filter at a i Noise
+Use case Mode’ sampling osrs_p_ osrs_t_ coeff. t . [cm]
+4 see see
+setting {eee 3.7) 3.8.2) (see
+handheld device Ultra high
+low-power Normal canis x16 x2 4 247 ~—«- 10.0 4.0
+(e.g. Android)
+handheld device Standard
+dynamic Normal resolution x4 x1 16 577 83.3 2.4
+(e.g. Android)
+Hieatinet Ultra low
+monitoring Forced ower x1 x1 Off 0.14 1/60 26.4
+(lowest power) P
+Elevator / floor Standard x x
+change detection evuiniat resolution © 1 © ae 8 ae
+Drop detection Normal Lich x2 x1 Off 509 125 208
+power
+Indoor navigation Normal Ultra ran x16 x2 16 650 26.3 1.6
+resolution
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 15
+
+3.5 Noise
+
+Noise depends on the oversampling and filter settings selected. The stated values were
+determined in a controlled pressure environment and are based on the average standard
+deviation of 32 consecutive measurement points taken at highest sampling speed. This is
+needed in order to exclude long term drifts from the noise measurement.
+
+Table 8: Noise in pressure
+Typical RMS noise in pressure [Pa]
+IIR filter coefficient
+Oversampling setting
+off 2 4 8 16
+Ultra low power 3.3 19 12 09 0.4
+Low power 2.6 15 10 06 04
+Standard resolution 2.1 12 08 058 03
+High resolution 16 10 06 04 0.2
+
+Ultra high resolution 13 08 O05 04 0.2
+
+Table 9: Noise in temperature
+
+Typical RMS noise in temperature [°C]
+
+Temperature oversampling IIR filter off
+oversampling «1 0.005
+oversampling «2 0.004
+oversampling x4 0.003
+oversampling x8 0.003
+oversampling x16 0.002
+
+3.6 Power modes
+The BMP280 offers three power modes: sleep mode, forced mode and normal mode. These
+can be selected using the mode[1:0] bits in control register OxF4.
+
+Table 10: mode settings
+mode[1:0] Mode
+
+00 Sleep mode
+
+Olandi0 Forced mode
+
+11 Normal mode
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">ii Datasheet
+2) BOSCH BMP280 Digital Pressure Sensor Page 16
+
+3.6.1 Sleep mode
+
+Sleep mode is set by default after power on reset. In sleep mode, no measurements are
+
+performed and power consumption (Ippsy) is ata minimum. All registers are accessible; Chip-ID
+and compensation coefficients can be read.
+
+3.6.2 Forced mode
+
+In forced mode, a single measurement is performed according to selected measurement and
+filter options. When the measurement is finished, the sensor returns to sleep mode and the
+measurement results can be obtained from the data registers. For a next measurement, forced
+mode needs to be selected again. This is similar to BMP180 operation. Forced mode is
+recommended for applications which require low sampling rate or host-based synchronization.
+
+5
+=
+9 osrs_t osrs_p
+—_—
+Ippp
+[DDT pevesssseeeesceseeseceeseesceceseeseeee ed bf Leeccssseeecccsnsessccnneesscenneescccneeeeepe) fff feseesccsneeeee
+FiFjojoaj;a jo FiFigio ta jo
+Eicfeleliecie Eicieieciecie
+O' oO] oO}; oO} 0!Ho0 O' Oi Oi: ao! oiuo
+ErE/E:ELELE ErE/E:El EE
+GB S/ Si B/G 9 Bi Pi Gi Digio
+Si 5}; D1;DI1 asd S:5/;D;D3;D:5
+lppss Cis ei ei aia a
+l SSiSisisis Ssisisisis
+DDSL aps wn ps, ae
+Write | y ! time
+POR settings Mode[1:0] = 01 Data readout Mode[1:0] = 01
+
+Figure 3: Forced mode timing diagram
+
+3.6.3 Normal mode
+
+Normal mode continuosly cycles between an (active) measurement period and an (inactive)
+standby period, whose time is defined by tstanaby. The current in the standby period (Ippsz) is
+slightly higher than in sleep mode. After setting the mode,measurement and filter options, the
+last measurement results can be obtained from the data registers without the need of further
+write accesses. Normal mode is recommended when using the IIR filter, and useful for
+applications in which short-term disturbances (e.g. blowing into the sensor) should be filtered.
+
+osrs_t osrs_p , tstandby &gt;
+a a
+
+IppsB
+
+Measurement T
+Measurement T
+Measurement P
+Measurement P
+Measurement P
+Measurement P
+
+Ippst \
+
+r x -
+POR settings Mode[1:0] = 11 Data readout
+when needed
+
+Figure 4: Normal mode timing diagram
+
+Measurement T
+Measurement T
+Measurement P
+Measurement P
+Measurement P
+Measurement P
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">ii Datasheet
+2) BOSCH BMP280 Digital Pressure Sensor Page 17
+
+The standby time is determined by the contents of the t_sb[2:0] bits in control register OxF5
+according to the table below:
+
+Table 11: t_sb settings
+
+t_sb[1:0] tstanaby [ms]
+000 0.5
+001 62.5
+010 125
+011 250
+100 500
+101 1000
+110 2000
+111 4000
+
+3.6.4 Mode transition diagram
+
+The supported mode transitions are displayed below. If the device is currently performing a
+measurement, execution of mode switching commands is delayed until the end of the currently
+running measurement period. Further mode change commands are ignored until the last mode
+change command is executed. Mode transitions other than the ones shown below are tested for
+stability but do not represent recommended use of the device.
+
+Power OFF
+(Vpp or Vppio = 0)
+
+Normal
+(cyclic standby and
+measurement periods)
+
+Vpp and Vppio
+supplied
+
+Mode[1:0] = 01
+
+Forced
+(one measurement
+period)
+
+Figure 5: Mode transition diagram
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 18
+
+3.7 Current consumption
+
+The current consumption depends on ODR and oversampling setting. The values given below
+are normalized to an ODR of 1 Hz. The actual consumption at a given ODR can be calculated
+by multiplying the consumption in Table 12 with the ODR used. The actual ODR is defined
+either by the frequency at which the user sets forced measurements or by oversampling and
+tstandby Settings in normal mode in Table 14.
+
+Table 12: Current consumption
+
+Pressure Temperature _'p [HA] @ 1 Hz forced mode
+
+Oversampling setting
+
+oversampling oversampling Typ Max
+
+Ultra low power x1 x1 2.74 4.16
+Low power x2 x1 4.17 6.27
+Standard resolution x4 x1 7.02 10.50
+High resolution x8 x1 12.7 18.95
+Ultra high resolution x16 x2 24.8 36.85
+
+3.8 Measurement timings
+
+The rate at which measurements can be performed in forced mode depends on the
+oversampling settings osrs_t and osrs_p. The rate at which they are performed in normal mode
+depends on the oversampling setting settings osrs_t and osrs_p and the standby time tstanapy. IN
+the following table the resulting ODRs are given only for the suggested osrs combinations.
+
+3.8.1 Measurement time
+
+The following table explains the typical and maximum measurement time based on selected
+oversampling setting. The minimum achievable frequency is determined by the maximum
+measurement time.
+
+Table 13: measurement time
+
+Measurement Measurement
+
+Oversampling Pressure Temperature time [ms] rate [Hz]
+setting oversampling oversampling
+
+Typ Max Typ Min
+Ultra low power x1 x1 5.5 6.4 181.8 155.6
+Low power x2 x1 7.5 8.7 133.3 114.6
+Standard resolution x4 x1 11.5 13.3 87.0 75.0
+High resolution x8 x1 19.5 22.5 51.3 44.4
+
+Ultra high resolution x16 x2 37.5 43.2 26.7 23.1
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Gi Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 19
+
+3.8.2 Measurement rate in normal mode
+
+The following table explains which measurement rates can be expected in normal mode based
+on oversampling setting and tstandby-
+
+Table 14: typical output data Rate (ODR) in normal mode [Hz]
+
+Oversampling tstandby [ms]
+setting 0.5 62.5 125 250 500 1000 2000 4000
+Ultralow power 166.67 14.71 766 3.91 1.98 0.99 0.50 0.25
+
+Low power 125.00 14.29 7.55 3.88 1.97 0.99 0.50 0.25
+
+Sele 83.33 13.51 7.33 382 196 099 0.50 0.25
+resolution
+
+High resolution 50.00 12.20 692 3.71 192 0.98 0.50 0.25
+Ultra high 96.32 10.00 615 348 186 0.96 049 0.25
+resolution
+
+Table 15: Sensor timing according to recommended settings (based on use cases)
+
+IIR
+Over- filter a ; oe
+Use case Mode’ sampling osrs_p  osrs_t_ coeff. Timing . ‘
+setting (one (see (see
+33.3) 3.8.2) 3.3.3)
+handheld device . _
+low-power (e.g. — Normal tra sll x16 x2 4 pel ~~ 10.0 0.92
+Android) resolution .o ms
+handheld device =
+dynamic (e.g. Normal standard x4 x1 16 eal = 83.3 1.75
+Android) resolution .o Ms
+Weather Ultra low
+monitoring Forced ower x1 x1 Off 1/min 1/60 full
+(lowest power) P
+Elevator / floor _
+change Normal Standard xd x1 4 {santv= 7.30.67
+detection resolution ms
+Drop detection Normal = x2 x1 Off tetandby = 125 full
+power 0.5 ms
+Inteksca Normal Ultrahigh 46 x2 16 tsanstv= 90.30.55
+navigation resolution 0.5 ms , .
+
+3.9 Data readout
+
+To read out data after a conversion, it is strongly recommended to use a burst read and not
+address every register individually. This will prevent a possible mix-up of bytes belonging to
+different measurements and reduce interface traffic. Data readout is done by starting a burst
+read from OxF7 to OxFC. The data are read out in an unsigned 20-bit format both for pressure
+and for temperature. It is strongly recommended to use the BMP280 API, available from Bosch
+Sensortec, for readout and compensation. For details on memory map and interfaces, please
+consult chapters 3.12 and 5 respectively.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 20
+
+The timing for data readout in forced mode should be done so that the maximum measurement
+times (see chapter 3.8.1) are respected. In normal mode, readout can be done at a speed
+similar to the expected data output rate (see chapter 3.8.2). After the values of ‘ut’ and ‘up’ have
+been read, the actual pressure and temperature need to be calculated using the compensation
+parameters stored in the device. The procedure is elaborated in chapter 3.11.
+
+3.10 Data register shadowing
+
+In normal mode, measurement timing is not necessarily synchronized to readout. This means
+that new measurement results may become available while the user is reading the results from
+the previous measurement. In this case, shadowing is performed in order to guarantee data
+consistency. Shadowing will only work if all data registers are read in a single burst read.
+Therefore, the user must use burst reads if he does not synchronize data readout with the
+measurement cycle. Using several independent read commands may result in inconsistent data.
+
+If a new measurement is finished and the data registers are still being read, the new
+measurement results are transferred into shadow data registers. The content of shadow
+registers is transferred into data registers as soon as the user ends the burst read, even if not all
+data registers were read. Reading across several data registers can therefore only be
+guaranteed to be consistent within one measurement cycle if a single burst read command is
+used. The end of the burst read is marked by the rising edge of CSB pin in SPI case or by the
+recognition of a stop condition in I2C case. After the end of the burst read, all user data
+registers are updated at once.
+
+3.11 Output compensation
+
+The BMP280 output consists of the ADC output values. However, each sensing element
+behaves differently, and actual pressure and temperature must be calculated using a set of
+calibration parameters. The recommended calculation in chapter 3.11.3 uses fixed point
+arithmetic. In high-level languages like Matlab™ or LabVIEW™, fixed-point code may not be
+well supported. In this case the floating-point code in appendix 8.1 can be used as an
+alternative. For 8-bit micro controllers, the variable size may be limited. In this case a simplified
+32 bit integer code with reduced accuracy is given in appendix 8.2.
+
+3.11.1 Computational requirements
+
+The table below shows the number of clock cycles needed for compensation calculations on a
+32 bit Cortex-M3 micro controller with GCC optimization level -O2. This controller does not
+contain a floating point unit, so all floating-point calculations are emulated. Floating point is only
+recommended for PC applications where an FPU is present.
+
+Table 16: Computational requirements for compensation formulas
+
+Number of clock cycles (ARM Cortex-M3)
+Compensation of
+32 bitinteger 64 bitinteger Double precision
+
+Temperature ~A6 - ~2400 ’
+Pressure ~1128 ~1400 ~5400 7
+
+’ Use only recommended for high-level programming languages like Matlab™ or LabVIEW™
+8 Use only recommended for 8-bit micro controllers
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 21
+
+3.11.2 Trimming parameter readout
+
+The trimming parameters are programmed into the devices’ non-volatile memory (NVM) during
+production and cannot be altered by the customer. Each compensation word is a 16-bit signed
+or unsigned integer value stored in two’s complement. As the memory is organized into 8-bit
+words, two words must always be combined in order to represent the compensation word. The
+8-bit registers are named calib00...calib25 and are stored at memory addresses 0x88...0xA1.
+The corresponding compensation words are named dig _T# for temperature compensation
+related values and dig_P# for pressure compensation related values. The mapping is shown in
+Table 17.
+
+Table 17: Compensation parameter storage, naming and data type
+
+eee Register
+ress content Data type
+LSB /MSB
+0x88 / 0x89 dig T1 unsigned short
+0x8A / 0x8B dig T2 signed short
+Ox8C / Ox8D dig T3 signed short
+Ox8E / Ox8F dig Pi unsigned short
+0x90 / 0x91 dig P2 signed short
+0x92 / 0x93 dig P3 signed short
+0x94 / 0x95 dig P4 signed short
+0x96 / 0x97 dig P5 signed short
+0x98 / 0x99 dig P6 signed short
+0x9A / Ox9B dig P7 signed short
+Ox9C / Ox9D dig_P8 signed short
+Ox9E / Ox9F dig P9 signed short
+OxA0 / OxA1 reserved reserved
+
+3.11.3 Compensation formula
+
+Please note that it is strongly advised to use the API available from Bosch Sensortec to perform
+readout and compensation. If this is not wanted, the code below can be applied at the user’s
+risk. Both pressure and temperature values are expected to be received in 20 bit format,
+positive, stored in a 32 bit signed integer.
+
+The variable t_fine (signed 32 bit) carries a fine resolution temperature value over to the
+pressure compensation formula and could be implemented as a global variable.
+
+The data type “BMP280_S32_t” should define a 32 bit signed integer variable type and can
+usually be defined as “long signed int”.
+
+The data type “BMP280_U32_t” should define a 32 bit unsigned integer variable type and can
+usually be defined as “long unsigned int’.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">fi Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 22
+
+For best possible calculation accuracy, 64 bit integer support is needed. If this is not possible on
+your platform, please see appendix 8.2 for a 32 bit alternative.
+
+The data type “BMP280_S64_t” should define a 64 bit signed integer variable type, which on
+most supporting platforms can be defined as “long long signed int”. The revision of the code is
+rev.1.1.
+
+// Returns temperature in DegC, resolution is 0.01 DegC. Output value of “5123” equals 51.23 DegC.
+// t_fine carries fine temperature as global value
+
+BMP280_S32_t t_fine;
+
+BMP280_S32_t bmp280_compensate_T_int32(BMP280_S32_t adc_T)
+
+{
+
+BMP280_ S32 t varl, var2, T;
+
+varl = ((((adc_T&gt;&gt;3) - ((BMP280 S32 t)dig_T1&lt;&lt;1))) * ((BMP280 S32 _t)dig_T2)) &gt;&gt; 11;
+
+var2 = (((((adc_T&gt;&gt;4) - ((BMP280_S32_t)dig T1)) * ((adc_T&gt;&gt;4) - ((BMP280_S32_t)dig T1l))) &gt;&gt; 12) *
+)
+
+((BMP280_S32_t)dig_ T3)
+t_fine = varl + var2;
+T = (t_fine * 5 + 128) &gt;&gt; 8;
+return T;
+
+}
+
+&gt;&gt; 14;
+
+// Returns pressure in Pa as unsigned 32 bit integer in 024.8 format (24 integer bits and 8 fractional bits).
+// Output value of “24674867” represents 24674867/256 = 96386.2 Pa = 963.862 hPa
+BMP280 _U32_t bmp280 compensate P int64(BMP280 S32 t adc_P)
+{
+BMP280_S64 t varl, var2, p;
+
+varl = ((BMP280_ S64 t)t_fine) - 128000;
+
+var2 = varl * varl * (BMP280_ S64 t)dig P6;
+
+var2 = var2 + ((varl* (BMP280_ S64 t)dig_P5)&lt;&lt;17);
+
+var2 = var2 + (((BMP280_ S64 t)dig_P4)&lt;&lt;35);
+
+varl = ((varl * varl * (BMP280_ S64 t)dig_P3)&gt;&gt;8) + ((varl * (BMP280_ S64 t)dig_P2)&lt;&lt;12);
+varl = (((((BMP280_ S64 t)1)&lt;&lt;47)+varl))*((BMP280_ S64 t)dig_ P1)&gt;&gt;33;
+
+if (varl == 0)
+
+{
+return 0; // avoid exception caused by division by zero
+
+}
+
+p = 1048576-adc_P;
+
+p = (((p&lt;&lt;31)-var2) *3125) /varl;
+
+varl = (((BMP280 S64 t)dig_ P9) * (p&gt;&gt;13) * (p&gt;&gt;13)) &gt;&gt; 25;
+var2 = (((BMP280 S64 t)dig P8) * p) &gt;&gt; 19;
+
+p = ((p + varl + var2) &gt;&gt; 8) + (((BMP280 S64 t)dig P7)&lt;&lt;4);
+
+return (BMP280 U32_t)p;
+
+3.12 Calculating pressure and temperature
+The following figure shows the detailed algorithm for pressure and temperature measurement.
+
+This algorithm is available to customers as reference C source code (“BMP28x_ API”) from
+Bosch Sensortec and via its sales and distribution partners.
+
+Please contact your Bosch Sensortec representative for details.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">BOSCH
+
+Datasheet
+
+BMP280 Digital Pressure Sensor
+
+Page 23
+
+Calculation of pressure and temperature for BMP280
+
+Sample trimming values
+Register Address (LSB/MSB) Name Value Type
+Ox88 / 0x89 dig_T1 27504|unsigned short
+Ox8A / 0x8B dig T2 26435|short
+Ox8C / 0x8D. dig_T3 -1000/short
+OxBE / 0x8F dig P41 36477 |unsigned short
+0x90 / 0x91 dig_P2 -10685)short
+Ox92 / 0x93 dig_P3 3024|short
+Ox84 J 0x95 dig_P4 2855|short
+0x96 / 0x97 dig_P5 140|short
+0x98 / 0x99 dig_P6 -7| short
+Ox9A/ 0x9B dig_P7 15500|short
+Ox9C / 0x9D dig_P8 -14600)/short
+Ox9E / 0x9F dig_P9 6000|short
+OxAO / 0x41
+Sample measurement values
+Register Address (MSB/LS5B/ XLSB) Name Value Type
+OxF? / OxF8 / OxF9[F:4] UT [20 bit] 519888 signed long (*) (*) Value is always positive, even though the compensation functions expect a signed integer as input
+OxFA / OxFB / OxFC[?:4] UP [20 bit] 415148 signed long (*) (*) Value is always positive, even though the compensation functions expecta signed integer as input
+varl = 128793,1787 varl = [{[doubleJadc_T)M6384.0 - ({double]dig_T11024.0) * ({double}diq_T2);
+var2= = -370,8917052 var? = ((((double)ade_T}#131072.0 - ((double}dig_T1]#8192.0]  (((double}ade_T)131072.0 - (double) dig. T1v8192.0))* ((double}dig. 73);
+tfine = 128422 fine = (BMP-280_$32_t)(varl + var2);
+T= 25,08 Temperature [°C] T = (varl+var2]# 5120.0;
+integer result (**): 2508 Temperature [1/100 °C]
+vari = 211,1435029 varl= [(double}t_fine?2.0] - 640000;
+var2=  -9,523652704 var? = varl ‘art * ((double}digq_P'8] # 32768.0;
+var2 = 59110,65716 var? = vard + varl "[(double}dig_ P'S) * 2.0;
+var2 = 187120057,7 var? = (var2H4.O}e(([double}dig_P4] " 65598.0),
+varl= -4,302618389 varl = [[[double}dig P32] varl wart #524288.0 + ((double}digq_P2)" varl) #524288.0;
+varl = 36472,21037 varl = (10+ varl# 32768.) [(double}dig_ Pt
+p= 633428 p= 10495760 - (doubleladc_P;
+p= 100717,8456 p= [p- (var? #4096.0)) "6250.0! wart;
+vari = 28342 24444 varl= [[double}dig_P 9)" p" p#2i47493648.0;
+var2 = -44875, 50492 var? = p* [[double}dig PS] # 32768.0,
+
+int32 result (*):
+inté4 result (*):
+
+(**) The actual result of the integer calculation may deviate slightly from the values shown here due to integer calculation rounding errors
+
+100653,27
+100653
+25767236
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Pressure [Pa] p= p+ (vars var? + ((double}dig_P-79) 116.0;
+Pressure [Pa]
+Pressure [1/256 Pa]
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">© BOSCH
+
+Datasheet
+BMP280 Digital Pressure Sensor
+
+Page 24
+
+4. Global memory map and register description
+
+4.1 General remarks
+
+All communication with the device is performed by reading from and writing to registers.
+Registers have a width of 8 bits. There are several registers which are reserved; they should not
+be written to and no specific value is guaranteed when they are read. For details on the
+interface, consult chapter 5.
+
+4.2 Memory map
+
+The memory map is given in Table 18 below. Reserved registers are not shown.
+
+Table 18: Memory map
+
+Register Name | Address bit7 | bit6 bit5 | bitd bit3 bit2 bit1 bitd Reset
+temp_xisb OxFC temp_xlsb&lt;7:4&gt; 0 0 0 0 0x00
+temp_Isb OxFB temp_Isb&lt;7:0&gt; 0x00
+temp_msb OxFA temp_msb&lt;7:0&gt; 0x80
+press_xlsb OxF9 press_xlsb&lt;7:4&gt; 0 | 0 0 | 0 0x00
+press_Isb OxF8 press_Isb&lt;7:0&gt; 0x00
+press_msb OxF7 press_msb&lt;7:0&gt; 0x80
+
+config OxF5 t_sb[2:0] | filter[2:0] | spi3w_en[0] 0x00
+ctrl_meas OxF4 osrs_t[2:0] | osrs_p[2:0] mode[1:0] 0x00
+status OxF3 |measuring[0]] Jim_updatefo]] 0x00
+reset OxEO reset[7:0] 0x00
+
+id OxDO chip_id[7:0] 0x58
+
+calib25...calib00 |0xA1...0x88 calibration data individual
+Registers: Reserved Calibration Control Data Status Revision Reset
+registers data registers _| registers registers
+Type: cee read only | read/write| read only | read only | read only | write only
+
+4.3 Register description
+
+4.3.1 Register 0xDO
+
+“id”
+
+The “id” register contains the chip identification number chip_id[7:0], which is 0x58. This number
+
+can be read as soon as the device finished the power-on-reset.
+
+4.3.2 Register 0xE0
+
+“reset”
+
+The “reset” register contains the soft reset word reset[7:0]. If the value OxB6 is written to the
+register, the device is reset using the complete power-on-reset procedure. Writing other values
+than OxB6 has no effect. The readout value is always 0x00.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+Bosch Sensortec
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 25
+
+4.3.3 Register OxF3 “status”
+The “status” register contains two bits which indicate the status of the device.
+
+Table 19: Register OxF3 “status”
+
+Register 0xF3 Name Description
+“status”
+Bit 3 measuring[0] Automatically set to ‘1’ whenever a conversion is running
+
+and back to ‘0’ when the results have been transferred
+to the data registers.
+
+Bit 0 im_update[0] Automatically set to ‘1’ when the NVM data are being
+copied to image registers and back to ‘0’ when the
+copying is done. The data are copied at power-on-reset
+and before every conversion.
+
+4.3.4 Register 0xF4 “ctrl_meas”
+The “ctrl_meas” register sets the data acquisition options of the device.
+
+Table 20: Register OxF4 “ctrl_ meas”
+
+Register 0xF4 Name Description
+“ctrl_meas”
+
+Bit 7, 6,5 osrs_t[2:0] Controls oversampling of temperature data. See chapter
+3.3.2 for details.
+
+Bit 4, 3, 2 osrs_p[2:0] Controls oversampling of pressure data. See chapter
+3.3.1 for details.
+
+Bit 1, 0 mode[1:0] Controls the power mode of the device. See chapter 3.6
+
+for details.
+
+Table 21: register settings osrs_p
+
+osrs_pl2:0] oversampling
+000 amare set to
+001 oversampling «1
+010 oversampling «2
+011 oversampling x4
+100 oversampling x8
+
+101, Others oversampling x16
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 26
+
+Table 22: register settings osrs_t
+
+osrs_t[2:0] Temperature oversampling
+000 Skipped (output set to 0x80000)
+001 oversampling x1
+010 oversampling x2
+011 oversampling «4
+100 oversampling «8
+101, 110, 111 oversampling x16
+
+4.3.5 Register 0xF5 “config”
+
+The “config” register sets the rate, filter and interface options of the device. Writes to the “config”
+register in normal mode may be ignored. In sleep mode writes are not ignored.
+
+Table 23: Register OxF5 “config”
+
+Register 0xF5 Name Description
+“config”
+Bit 7, 6,5 t_sb[2:0] Controls inactive duration tstanapy in normal mode. See
+chapter 3.6.3 for details.
+Bit 4, 3, 2 filter[2:0] Controls the time constant of the IIR filter. See chapter
+3.3.3 for details.
+Bit 0 spi3w_en[0] Enables 3-wire SPI interface when set to ‘1’. See
+
+chapter 5.3 for details.
+
+4.3.6 Register 0xF7...0xF9 “press” (_msb, _Isb, _xlIsb)
+
+The “press” register contains the raw pressure measurement output data up[19:0]. For details
+on how to read out the pressure and temperature information from the device, please consult
+chapter3.9.
+
+Table 24: Register OxF7 ... OxF9 “press”
+
+Register 0xF7-0xF9 Name Description
+“press”
+OxF7 press_msb[7:0] Contains the MSB part up[19:12] of the raw pressure
+measurement output data.
+OxF8 press_Isb[7:0] Contains the LSB part up[11:4] of the raw pressure
+measurement output data.
+OxF9 (bit 7, 6, 5, 4) press_xlsb[3:0] Contains the XLSB part up[3:0] of the raw pressure
+
+measurement output data. Contents depend on
+temperature resolution, see table 5.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">© BOSCH
+
+Datasheet
+BMP280 Digital Pressure Sensor Page 27
+
+4.3.7 Register OxFA...0xFC “temp” (_msb, _Isb, _xIsb)
+
+The “temp” register contains the raw temperature measurement output data ut[19:0]. For details
+on how to read out the pressure and temperature information from the device, please consult
+
+chapter 3.9.
+
+Register 0xF7-0xF9
+“press ”
+OxFA
+OxFB
+
+OxFC (bit 7, 6, 5, 4)
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Table 25: Register OxFA ... OxFC “temp”
+
+Name Description
+
+temp_msb[7:0] Contains the MSB part ut[19:12] of the raw temperature
+measurement output data.
+
+temp_Isb[7:0] Contains the LSB part ut[11:4] of the raw temperature
+measurement output data.
+temp_xlsb[3:0] Contains the XLSB part ut[3:0] of the raw temperature
+
+measurement output data. Contents depend on pressure
+resolution, see Table 4.
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Gi Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 28
+
+5. Digital interfaces
+
+The BMP280 supports the IC and SPI digital interfaces; it acts as a slave for both protocols.
+The [?C interface supports the Standard, Fast and High Speed modes. The SPI interface
+supports both SPI mode ‘00’ (CPOL = CPHA = ‘0’) and mode ‘11’ (CPOL = CPHA = ‘1’) in 4-
+wire and 3-wire configuration.
+
+The following transactions are supported:
+
+Single byte write
+
+multiple byte write (using pairs of register addresses and register data)
+
+single byte read
+
+multiple byte read (using a single register address which is auto-incremented)
+
+5.1 Interface selection
+
+Interface selection is done automatically based on CSB (chip select) status. If CSB is connected
+to Vppio, the I?C interface is active. If CSB is pulled down, the SPI interface is activated. After
+CSB has been pulled down once (regardless of whether any clock cycle occurred), the I?C
+interface is disabled until the next power-on-reset. This is done in order to avoid inadvertently
+decoding SPI traffic to another slave as I?C data. Since power-on-reset is only executed when
+both Vpp and Vppio are established, there is no risk of incorrect protocol detection due to power-
+up sequence used. However, if I?C is to be used and CSB is not directly connected to Vppio but
+rather through a programmable pin, it must be ensured that this pin already outputs the Vppio
+level during power-on-reset of the device. If this is not the case, the device will be locked in SPI
+mode and not respond to I2?C commands.
+
+5.2 I?C Interface
+
+The l?C slave interface is compatible with Philips I?C Specification version 2.1. For detailed
+timings refer to Table 27. All modes (standard, fast, high speed) are supported. SDA and SCL
+are not pure open-drain. Both pads contain ESD protection diodes to VDDIO and GND. As the
+devices does not perform clock stretching, the SCL structure is a high-Z input without drain
+capability.
+
+Vppio
+
+SDI /SCL dx
+
+high-z level shifter
+
+GND GND
+
+Figure 6: SDI/SCK ESD drawing
+
+The 7-bit device address is 111011x. The 6 MSB bits are fixed. The last bit is changeable by
+SDO value and can be changed during operation. Connecting SDO to GND results in slave
+address 1110110 (0x76); connection it to Vppio results in slave address 1110111 (0x77), which
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 29
+
+is the same as BMP180’s I?C address. The SDO pin cannot be left floating; if left floating, the
+l?C address will be undefined.
+
+The |?C interface uses the following pins:
+
+e SCK: serial clock (SCL)
+
+e SDI: data (SDA)
+
+e SDO: Slave address LSB (GND = ‘0’, Vppio = ‘1’)
+CSB must be connected to Vppio to select I?C interface. SDI is bi-directional with open drain to
+GND: it must be externally connected to Vppio via a pull up resistor. Refer to chapter 6 for
+connection instructions.
+
+The following abbreviations will be used in the I?C protocol figures:
+
+e § Start
+
+e P Stop
+
+e ACKS Acknowledge by slave
+
+e ACKM Acknowledge by master
+
+e NACKM Not acknowledge by master
+
+5.2.1 I?C write
+
+Writing is done by sending the slave address in write mode (RW = ‘0’), resulting in slave
+address 111011X0 (‘X’ is determined by state of SDO pin. Then the master sends pairs of
+register addresses and register data. The transaction is ended by a stop condition. This is
+depicted in Figure 7.
+
+Control byte Data byte
+Start Slave Address RW] ACKS Register address (AOh) ACKS Register data - address AOh ACKS
+ry tT tT] rly t td it
+Ss 41 $1 1 01 14 X O 1 0 1 0 0 0 0 0 bit7 bité bits bit4 bit3 bit2 bit1 bitd
+ee ee ee |
+Control byte Data byte
+Register address (A1h) ACKS Register data - address Ath ACKS | Stop
+I |
+1°01 0 0 0 0 1 bit7 bit6 bitS bit4 bit3 bit2 bit1 bitd P
+|_|
+
+Figure 7: I?C multiple byte write (not auto-incremented)
+
+5.2.2 I?C read
+
+To be able to read registers, first the register address must be sent in write mode (slave address
+111011X0). Then either a stop or a repeated start condition must be generated. After this the
+slave is addressed in read mode (RW = ‘1’) at address 111011X1, after which the slave sends
+out data from auto-incremented register addresses until a NOACKM and stop condition occurs.
+This is depicted in Figure 8, where two bytes are read from register OxF6 and OxF7.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 30
+
+Control byte
+Start Slave Address RW ACKS Register address (F6h) ACKS
+rr tt tl rT tr tT ft tod
+s 1 $1 1 041 1 X 0 1 1 1 1 0 1 1 0
+| | | | j || | | Jj | Jj Jj 4
+Data byte Data byte
+Start Slave Address RW¥§ ACKS Register data - address F6h ACKM Register data - address F7h NOACKM} Stop
+rT tt tt
+iS) 1 $1 1 0414 14 XK 1 bit? bité bits bit4 bit3 bit2 bit1 bitd bit? bit6 bitS bit4 bits bit2 bit1 bitd P
+ee ee |
+
+Figure 8: I?C multiple byte read
+
+5.3 SPI interface
+
+The SPI interface is compatible with SPI mode ‘00’ (CPOL = CPHA = ‘0’) and mode ‘11’ (CPOL
+= CPHA = ‘1’). The automatic selection between mode ‘00’ and ‘11’ is determined by the value
+of SCK after the CSB falling edge.
+
+The SPI interface has two modes: 4-wire and 3-wire. The protocol is the same for both. The 3-
+wire mode is selected by setting ‘1’ to the register spi3w_en. The pad SDI is used as a data pad
+in 3-wire mode.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 31
+
+The SPI interface uses the following pins:
+e CSB: chip select, active low
+e SCK: serial clock
+e SDI: serial data input; data input/output in 3-wire mode
+e SDO: serial data output; hi-Z in 3-wire mode
+Refer to chapter 6 for connection instructions.
+
+CSB is active low and has an integrated pull-up resistor. Data on SDI is latched by the device at
+SCK rising edge and SDO is changed at SCK falling edge. Communication starts when CSB
+goes to low and stops when CSB goes to high; during these transitions on CSB, SCK must be
+stable. The SPI protocol is shown in Figure 9. For timing details, please review Table 28.
+
+CSB ‘\ [
+SCK
+SDI
+RW jAD6 ADS AD4 AD3 AD2 AD1 ADO ‘DIT (DIG DIS D4 DIB DI2 DI DIO
+SDO
+iDO7 1DO6 DOS DO4 DO3 DO2 DO1 DOO tristate
+
+Figure 9: SPI protocol (shown for mode ‘11’ in 4-wire configuration)
+
+In SPI mode, only 7 bits of the register addresses are used; the MSB of register address is not
+used and replaced by a read/write bit (RW = ‘0’ for write and RW = ‘1’ for read).
+
+Example: address OxF7 is accessed by using SPI register address 0x77. For write access, the
+byte 0x77 is transferred, for read access, the byte OxF7 is transferred.
+
+5.3.1 SPI write
+
+Writing is done by lowering CSB and sending pairs control bytes and register data. The control
+bytes consist of the SPI register address (= full register address without bit 7) and the write
+command (bit7 = RW = ‘0’). Several pairs can be written without raising CSB. The transaction is
+ended by a raising CSB. The SPI write protocol is depicted in Figure 10.
+
+Control byte Data byte Control byte Data byte
+Start | RW Register address (F4h) Data register - address F4h RW Register address (F5h) Data register - adress F5h Stop
+CSB reror ft tod a ee ee ee ee | Pe ee | a ee ee ee ee | CSB
+= 0 1 Of bit? bité bits bit4 bits bit2 bit1 bit0} O 1 1 1 bit? bit6 bits bit4 bits bit2 biti bitd =
+9 es ee ee | es eR | es ee | es es 1
+
+Figure 10: SPI multiple byte write (not auto-incremented)
+
+5.3.2 SPI read
+
+Reading is done by lowering CSB and first sending one control byte. The control bytes consist
+of the SPI register address (= full register address without bit 7) and the read command (bit 7 =
+RW = ‘1’). After writing the control byte, data is sent out of the SDO pin (SDI in 3-wire mode);
+the register address is automatically incremented. The SPI read protocol is shown in Figure 11.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Gi Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 32
+Control byte Data byte Data byte
+Start | RW Register address (F6h) Data register - address F6h Data register - address F7h Stop
+CSE rrTttfoeoeo rTttsttfsttftioefioséidfey
+= 1 1 1 4 0 1 1 0 J bIt15 bitt4 bit13 bit12 bit11 bit1O bit9 bits F bit7 bité bits bit4 bits bit2 bit1 bitd =
+0 ee | 1
+Figure 11: SPI multiple byte read
+5.4 Interface parameter specification
+5.4.1 General interface parameters
+The general interface parameters are given in Table 26 below.
+Table 26: interface parameters
+Parameter Symbol Condition Min Typ Max Units
+Input — low level Vil_si Vppio=1.2V to 3.6V 0.2 * V
+Vopio
+Input — high level Vih_si Vppio=1.2V to 3.6V 0.8 * V
+Vppio
+Output — low level for !12C Vol_SDI  Vppio=1.62V, iol=3 mA 0.2 * V
+Vppio
+Output — low level for !12C Vol_SDI Vppio=1.20V, iol=3 mA 0.23 * V
+_1.2 Vopio
+Output — low level Vol_SD — Vppio=1.62V, iol=1 mA 0.2 * V
+O Vppio
+Output — low level Vol_SD  Vppio=1.20V, iol=1 mA 0.23 * V
+0.1.2 Vopio
+Output — high level Voh Vppio=1.62V, ioh=1 0.8 * V
+mA Vppio
+(SDO, SDI)
+Output — high level Voh_1.2 Vppio=1.2V, ioh=1 mA 0.6 * V
+(SDO, SDI) Vppio
+Pull-up resistor Rpull Internal pull-up 70 120 190 kQ
+resistance to Vppio
+I’C bus load capacitor Cb On SDI and SCK 400 pF
+
+5.4.2 PC timings
+
+For I?C timings, the following abbreviations are used:
+e “S&amp;F mode” = standard and fast mode
+e “HS mode” = high speed mode
+e Cb = bus capacitance on SDA line
+
+All other naming refers to IC specification 2.1 (January 2000).
+
+The I?C timing diagram is shown in
+Figure 12. The corresponding values are given in Table 27.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Gi Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 33
+
+K
+
+SDI
+
+pocosssene
+SCK i
+&gt; i
+tuosta tsupat +
+tose  teusto -
+Figure 12: I?C timing diagram
+Table 27: I?C timings
+Parameter Symbol Condition Min Typ Max Units
+SDI setup time tsu;paT S&amp;F Mode 160 ns
+HS mode 30 ns
+SDI hold time tup;pat S&amp;F Mode, Cbs100 pF 80 ns
+S&amp;F Mode, Cbs400 pF 90 ns
+HS mode, Cbs100 pF 18 115 ns
+HS mode, Cbs400 pF 24 150 ns
+SCK low pulse tlow HS mode, Cbs100 pF
+Vppio =1.62V 160 ns
+SCK low pulse tlow HS mode, Cbs100 pF
+Vppio = 1.2 V 210 ns
+
+The above-mentioned I2C specific timings correspond to the following internal added delays:
+e Input delay between SDI and SCK inputs: SDI is more delayed than SCK by typically
+100 ns in Standard and Fast Modes and by typically 20 ns in High Speed Mode.
+e Output delay from SCK falling edge to SDI output propagation is typically 140 ns in
+Standard and Fast Modes and typically 70 ns in High Speed Mode.
+
+5.4.3 SPI timings
+
+The SPI timing diagram is in Figure 13, while the corresponding values are given in Table 28.
+All timings apply both to 4- and 3-wire SPI.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">ii Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 34
+T_setup_csb T_hold_csb
+: &gt;: ¢-
+CSB \
+: T_low_sck ; :T_high_sck:;
+SCK \
+SDI i
+a «
+T_setup_sdi T_hold_sdi
+SDO \
+7 clay soo
+Figure 13: SPI timing diagram
+Table 28: SPI timings
+
+Parameter Symbol Condition Min Typ Max _ Units
+SPI clock input frequency F_spi 0 10 MHz
+SCK low pulse T_low_sck 20 ns
+SCK high pulse T_high_sck 20 ns
+SDI setup time T_setup_sdi 20 ns
+SDI hold time T_hold_sdi 20 ns
+SDO output delay T_delay_sdo 25pF load, Vppio=1.6V min 30 ns
+SDO output delay T_delay_sdo 25pF load, Vppio=1.2V min 40 ns
+CSB setup time T_setup_csb 20 ns
+CSB hold time T_hold_csb 20 ns
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 35
+
+6. Pin-out and connection diagram
+
+6.1 Pin-out
+
+} 8 | } 1 | 1 8
+| Vo | @ | GND | GND e Voo
+Vent hole Pin 1
+
+a a marker
+
+7! 2 2 7
+
+! GND ! CSB CSB GND
+
+~~ - TOPVIEW BOTTOM VIEW
+
+oe (pads notvisible) —=sss_ (pads visible)
+
+/ 6 | 3 3 6
+
+| Vopio | ' SDI | SDI Vopio
+
+} 5 | } 4 | 4 5
+
+| SDO | | SCK | SCK SDO
+
+Figure 14: Pin-out top and bottom view
+Table 29: Pin description
+Pin Name _ 1/O Type Description Connect to
+SPI 4W SPI 3W PC
+1 GND Supply Ground GND
+2 CSB In Chip select CSB CSB Vopio
+3 SDI In/Out Serial data input SDI SDI/SDO SDA
+4 SCK In Serial clock input SCK SCK SCL
+GND for
+5 SDO In/Out Serial data output SDO DNC default
+address
+Digital interface
+6 Vppio Supply 8 supply Vppio
+7 GND Supply Ground GND
+8 Vop Supply Analog supply Vop
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">BOSCH
+
+Datasheet
+
+BMP280 Digital Pressure Sensor
+
+Page 36
+
+6.2 Connection diagram 4-wire SPI
+
+SDO
+
+Cy
+
+==
+
+=
+
+Vop Vopio
+, 8 | P41 |
+| Vpo_ | rm’ } GND |
+a Venthole
+7 | , 2 |
+| GND | | CSB |
+Ta - -TOPVIEW |
+oo (pads not visible) =|
+6 | 1 3 |
+Vopio SDI
+Pos | Da |
+| SDO | } SCK |
+
+CSB
+
+SDI
+
+SCK
+
+Figure 15: 4-wire SPI connection diagram (Pin1 marking indicated)
+
+Note: the recommended value for C;, Cz is 100 nF.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+Bosch Sensortec
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">BOSCH
+
+Datasheet
+
+BMP280 Digital Pressure Sensor
+
+Page 37
+
+6.3 Connection diagram 3-wire SPI
+
+=
+
+=
+
+Vop Vopio
+8 4 |
+Vobp ©} GND
+Venthole
+1 7 1 2 |
+GND CSB
+TT TOP VIEW |
+oo (pads notvisible) ==
+| 8 | | 3 |
+| Vooio | | SDI |
+5 4
+SDO SCK
+
+C, Cz
+
+CSB
+
+SDI/SDO
+
+SCK
+
+Figure 16: 3-wire SPI connection diagram (Pin1 marking indicated)
+
+Note: the recommended value for C;, C. is 100 nF.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+Bosch Sensortec
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">fi Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 38
+
+6.4 Connection diagram I?C
+
+Vpbp Vppio
+8 | P41 |
+| Voo | @ | GND |
+a Venthole
+1 7 | 1 2 |
+| GND | | CSB |
+yy TOPVIEW—t—tt—S
+a (pads not visible) ==
+! 6 | ! 3
+| SDA
+Vopio | SDI
+I2C address bit 0 1 5 i 4 | SCL
+GND: '0'; Vopio: '1' ; SDO | | SCK
+TT”
+
+Figure 17: l?C connection diagram (Pini marking indicated)
+
+Notes:
+e The recommended value for C,, C. is 100 nF.
+e A direct connection between CSB and Vppio is recommended. If CSB is detected as low
+during startup, the interface will be locked into SP! mode. See chapter 5.1.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">fi Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 39
+
+7. Package, reel and environment
+
+7.1 Outline dimensions
+
+The sensor housing is an 8-pin metal-lid LGA 2.0 x 2.5x 0.95 mm? package. Its dimensions are
+depicted in Figure 18.
+
+oO o
+5 g
+SB o +%&amp;&amp;
+2 § &amp; 8 ae
+=| —=— 0.825+0.10
+| _ |
+ma,
+A +e) | #0.3040.10 I
+. — | rT?)
+\ @
+Cx/0,7;C -
+LN
+1 as
+225 ~ _
+2,50+0,10 ~ — Alps]
+! ~
+| w
+re a
+o 3
+o +
++H m
+2 =
+bet oa
+oO
+Figure 18: Package outline dimensions for top, bottom and side view
+Note: General tolerances are +50 um (linear) and +1° um (angular)
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">fi Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 40
+
+7.2 Landing pattern recommendation
+For the design of the landing pattern, the following dimensioning is recommended:
+
+| 05 |
+_ |
+|
+| [o)
+8 1 oo
+| ol
+|
+|
+|
+7 : 2
+r=) |
+re) mms es ems eee ee wees sew es oe t jms mee ew ees ees es es es es —
+N Oo
+| (se)
+Ss
+6 : 3 |-4
+|
+LO
+©
+oO
+|
+5 : A
+|
+|
+055 |
+2.0
+|
+
+Figure 19: Recommended landing pattern (top view); dimensions are in mm
+
+Note: red areas demark exposed PCB metal pads.
+
+° In case of a solder mask defined (SMD) PCB process, the land dimensions should be
+defined by solder mask openings. The underlying metal pads are larger than these openings.
+° In case of a non solder mask defined (NSMD) PCB process, the land dimensions should
+
+be defined in the metal layer. The mask openings are larger than the these metal pads.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">GX Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 41
+
+7.3 Marking
+
+7.3.1 Mass production devices
+
+Table 30: Marking of mass production samples
+
+Labeling Name Symbol Remark
+Lot counter ecc 3 alphanumeric digits, variable
+to generate mass production trace-code
+CCC 1 alphanumeric digit, fixed
+to identify product type, T = “kK”
+TL r) icedelhess (nal st3h u “K is associated with the product BMP280
+(part number 0 273 300 354)
+1 alphanumeric digit, variable to
+Sub-con ID L antify sub-con (L = “P”, L = “U”, L = “N’or L =
+“W”)
+Orientation e Vent hole
+marker
+
+7.3.2 Engineering samples
+
+Table 31: Marking of engineering samples
+
+Labeling Name Symbol Remark
+Eng. Sample ID N 1 alphanumeric digit, liver ie identify ,
+engineering sample, N = or “e” or “E
+Sample ID XX 2 alphanumeric digits, variable
+CC e to generate trace-code
+Counter ID cc 2 alphanumeric digits, variable
+to generate trace-code
+Orientation e Vent hole
+marker
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">BOSCH
+
+Datasheet
+BMP280 Digital Pressure Sensor
+
+Page 42
+
+7.4 Soldering guidelines
+The moisture sensitivity level of the BMP280 sensors corresponds to JEDEC Level 1, see also:
+
+e IPC/JEDEC J-STD-020C “Joint Industry Standard: Moisture/Reflow Sensitivity
+
+Classification for non-hermetic Solid State Surface Mount Devices”
+
+e IPC/JEDEC J-STD-033A “Joint Industry Standard: Handling, Packing, Shipping and Use of
+Moisture/Reflow Sensitive Surface Mount Devices”.
+
+The sensor fulfils the lead-free soldering requirements of the above-mentioned IPC/JEDEC
+standard, i.e. reflow soldering with a peak temperature up to 260°C. The minimum height of the
+solder after reflow shall be at least 50um. This is required for good mechanical decoupling
+between the sensor device and the printed circuit board (PCB).
+
+Profile Feature
+
+Pb-Free Assembly
+
+(TSmax t0 Tp)
+
+Average Ramp-Up Rate
+
+3° C/second max.
+
+— Temperature Min (TS,yi,)
+— Temperature Max (TSmax)
+— Time (tSprin tO tSmnax)
+
+Preheat
+
+150 °C
+200 °C
+60-180 seconds
+
+Time maintained above:
+— Temperature (T,) 217 °C
+— Time (t,) 60-150 seconds
+Peak/Classification Temperature (Tp) 260 °C
+
+Time within 5 °C of actual Peak
+Temperature (tp)
+
+20-40 seconds
+
+Ramp-Down Rate
+
+6 °C/second max.
+
+Time 25 °C to
+
+Peak Temperature
+
+8 minutes max.
+
+Note 1: All temperatures refer to topside of the package, measured on the package body surface.
+
+|
+mo}
+
+4
+rc
+
+Temperature ——&gt;
+
+25
+
+Critical Zone
+T, to Tp
+
+&lt;——————— t 25°C to Peak
+
+Time —
+
+IPC-020c-5-1
+
+Figure 20:
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Soldering profile
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">ii Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 43
+7.5 Tape and reel specification
+7.5.1 Dimensions
+4.00 ante
+2,00 +.05 SEE NOTE 2 — / yee 12.0 YO
+SWLE 4,00 SEE NITE | / 01,50 MIN 5 4.10
+0.30 4.0 T 7 | / / poof | |
+R 0.20 MAK, | even . wy, ee fee 1 / ie
+t TBR kk aeseaa—
+Iie cr
+I-— Ko — p30 TYP
+
+Ao= 2,80
+Bo= 2,30
+Ko- 1.20
+
+Figure 21: Tape and Reel dimensions
+
+Quantity per reel: 10 kpcs.
+
+7.5.2 Orientation within the reel
+
+LL
+
+1
+
+reel direction
+
+Figure 22: Orientation within tape
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Vax Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 44
+
+7.6 Mounting and assembly recommendations
+
+In addition to “Handling, soldering &amp; mounting instructions BMP280”, the following
+recommendations should be taken into consideration when mounting a pressure sensor on a
+printed-circuit board (PCB):
+
+e The clearance above the metal lid shall be 0.1mm at minimum.
+
+e For the device housing appropriate venting needs to be provided in case the ambient
+pressure shall be measured.
+
+e Liquids shall not come into direct contact with the device.
+
+e During operation the sensor chip is sensitive to light, which can influence the accuracy of
+the measurement (photo-current of silicon). The position of the vent hole minimizes the
+light exposure of the sensor chip. Nevertheless, BST recommends to avoid the
+exposure of BMP280 to strong light sources.
+
+e Soldering may not be done using vapor phase processes since the sensor might be
+damaged.
+
+7.7 Environmental safety
+
+7.7.1 RoHS
+
+The BMP280 sensor meets the requirements of the EC restriction of hazardous substances
+(RoHS) directive, see also:
+Directive 2011/65/EU of the European Parliament and of the Council of 8 June 2011 on
+the restriction of the use of certain hazardous substances in electrical and electronic
+equipment.
+
+7.7.2 Halogen content
+
+The BMP280 is halogen-free. For more details on the analysis results please contact your
+Bosch Sensortec representative.
+
+7.7.3 Internal package structure
+
+Within the scope of Bosch Sensortec’s ambition to improve its products and secure the mass
+product supply, Bosch Sensortec qualifies additional sources (e.g. 2" source) for the LGA
+package of the BMP280.
+
+While Bosch Sensortec took care that all of the technical packages parameters are described
+above are 100% identical for all sources, there can be differences in the chemical content and
+the internal structural between the different package sources.
+
+However, as secured by the extensive product qualification process of Bosch Sensortec, this
+has no impact to the usage or to the quality of the BMP280 product.
+
+8. Appendix 1: Computation formulae for 32 bit systems
+
+8.1 Compensation formula in floating point
+
+Please note that it is strongly advised to use the API available from Bosch Sensortec to perform
+readout and compensation. If this is not wanted, the code below can be applied at the user’s
+risk. Both pressure and temperature values are expected to be received in 20 bit format,
+positive, stored in a 32 bit signed integer.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">fi Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 45
+
+The variable t_fine (signed 32 bit) carries a fine resolution temperature value over to the
+pressure compensation formula and could be implemented as a global variable.
+
+The data type “BMP280_S32_t’ should define a 32 bit signed integer variable type and could
+usually be defined as “long signed int”. The revision of the code is rev.1.1.
+
+// Returns temperature in DegC, double precision. Output value of “51.23” equals 51.23 DegC.
+// t_fine carries fine temperature as global value
+
+BMP280_ S32 t t_fine;
+
+double bmp280_ compensate _T double (BMP280_ S32 t adc_T)
+
+{
+
+double varl, var2, T;
+
+varl = (((double)adc_T)/16384.0 - ((double)dig T1)/1024.0) * ((double) dig T2);
+var2 = ((((double)adc_T)/131072.0 - ((double)dig T1)/8192.0) *
+
+(( (double) adc_T)/131072.0 - ((double) dig _T1)/8192.0)) * ((double) dig T3);
+t_fine = (BMP280 S32 _t) (varl + var2);
+T = (varl + var2) / 5120.0;
+return T;
+
+}
+
+// Returns pressure in Pa as double. Output value of “96386.2” equals 96386.2 Pa = 963.862 hPa
+double bmp280_compensate_P_ double (BMP280_ S32 _t adc_P)
+{
+
+double varl, var2, p;
+
+varl = ((double)t_fine/2.0) - 64000.0;
+
+var2 = varl * varl * ((double)dig_ P6) / 32768.0;
+
+var2 = var2 + varl * ((double)dig P5) * 2.0;
+
+var2 = (var2/4.0)+(( (double) dig P4) * 65536.0);
+
+varl = (((double)dig P3) * varl * varl / 524288.0 + ((double)dig P2) * varl) / 524288.0;
+varl = (1.0 + varl / 32768.0)*((double) dig Pl);
+
+if (varl == 0.0)
+
+{
+
+return 0; // avoid exception caused by division by zero
+}
+Pp
+Pp
+varl = ((double)dig P9) * p * p / 2147483648.0;
+var2 = p * ((double)dig P8) / 32768.0;
+p =p + (varl + var2 + ((double)dig P7)) / 16.0;
+return p;
+
+1048576.0 - (double) adc_P;
+(p — (var2 / 4096.0)) * 6250.0 / varl;
+
+}
+
+8.2 Compensation formula in 32 bit fixed point
+
+Please note that it is strongly advised to use the API available from Bosch Sensortec to perform
+readout and compensation. If this is not wanted, the code below can be applied at the user’s
+risk. Both pressure and temperature values are expected to be received in 20 bit format,
+positive, stored in a 32 bit signed integer.
+
+The variable t_fine (signed 32 bit) carries a fine resolution temperature value over to the
+pressure compensation formula and could be implemented as a global variable.
+
+The data type “BMP280_S32_t’ should define a 32 bit signed integer variable type and can
+usually be defined as “long signed int”.
+
+The data type “BMP280_U32_t” should define a 32 bit unsigned integer variable type and can
+usually be defined as “long unsigned int’.
+
+Compensating the pressure value with 32 bit integer has an accuracy of typically 1 Pa (1-
+sigma). At very high filter levels this adds a noticeable amount of noise to the output values and
+reduces their resolution.
+
+// Returns temperature in DegC, resolution is 0.01 DegC. Output value of “5123” equals 51.23 DegC.
+// t_fine carries fine temperature as global value
+BMP280_S32_t t_fine;
+BMP280_S32_t bmp280_compensate_T_int32(BMP280_ S32 _t adc_T)
+{
+BMP280_ S32 t varl, var2, T;
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Va Datasheet
+2) BOSCH BMP280 Digital Pressure Sensor Page 46
+
+varl = ((((adc_T&gt;&gt;3) - ((BMP280 S32 t)dig_T1l&lt;&lt;1))) * ((BMP280 S32 _t)dig_T2)) &gt;&gt; 11;
+
+var2 = (((((adc_T&gt;&gt;4) - ((BMP280_S32_t)dig_ _T1l)) * ((adc_T&gt;&gt;4) - ((BMP280 S32 _t)dig T1l))) &gt;&gt; 12) *
+((BMP280_ S32 t)dig T3)) &gt;&gt; 14;
+
+t_fine = varl + var2;
+
+T = (t_fine * 5 + 128) &gt;&gt; 8;
+
+return T;
+
+}
+
+// Returns pressure in Pa as unsigned 32 bit integer. Output value of “96386” equals 96386 Pa = 963.86 hPa
+BMP280_U32_t bmp280_ compensate _P_int32(BMP280_S32_t adc_P)
+{
+
+BMP280_S32_t varl, var2;
+
+BMP280_U32_t p;
+
+varl = (((BMP280_S32_t)t_fine)&gt;&gt;1) - (BMP280_S32_t) 64000;
+
+var2 = (((varl&gt;&gt;2) * (varl&gt;&gt;2)) &gt;&gt; 11) * ((BMP280_S32_t)dig_P6);
+
+var2 = var2 + ((varl* ((BMP280_S32_t)dig_P5))&lt;&lt;1);
+
+var2 = (var2&gt;&gt;2)+(((BMP280_S32_t)dig_P4)&lt;&lt;l16);
+
+varl = (((dig_P3 * (((varl&gt;&gt;2) * (varl&gt;&gt;2)) &gt;&gt; 13 )) &gt;&gt; 3) + ((((BMP280_S32_t)dig_P2) * varl)&gt;&gt;1))&gt;&gt;18;
+varl =((((32768+varl) ) * ((BMP280_S32_t)dig_P1l))&gt;&gt;15);
+
+if (varl == 0)
+
+{
+
+return 0; // avoid exception caused by division by zero
+
+}
+p = (((BMP280_U32_t) (((BMP280_S32_t)1048576)-adc_P)-(var2&gt;&gt;12)))*3125;
+if (p &lt; 0x80000000)
+{
+p = (p &lt;&lt; 1) / ((BMP280 U32_t)varl);
+}
+else
+{
+p = (p / (BMP280_U32_t)varl) * 2;
+}
+varl = (((BMP280_S32_t)dig P9) * ((BMP280_S32_t) (((p&gt;&gt;3) * (p&gt;&gt;3))&gt;&gt;13)))&gt;&gt;12;
+var2 = (((BMP280_S32_t) (p&gt;&gt;2)) * ((BMP280_S32_t)dig_P8))&gt;&gt;13;
+p = (BMP280_ U32_t) ((BMP280_ S32 t)p + ((varl + var2 + dig_P7) &gt;&gt; 4));
+return p;
+}
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Gi Datasheet
+© BOSCH BMP280 Digital Pressure Sensor Page 47
+
+9. Legal disclaimer
+
+9.1 Engineering samples
+
+Engineering Samples are marked with an asterisk (*) or (e) or (E). Samples may vary from the
+valid technical specifications of the product series contained in this data sheet. They are
+therefore not intended or fit for resale to third parties or for use in end products. Their sole
+purpose is internal client testing. The testing of an engineering sample may in no way replace
+the testing of a product series. Bosch Sensortec assumes no liability for the use of engineering
+samples. The Purchaser shall indemnify Bosch Sensortec from all claims arising from the use of
+engineering samples.
+
+9.2 Product use
+
+Bosch Sensortec products are developed for the consumer goods industry. They are not
+designed or approved for use in military applications, life-support appliances, safety-critical
+automotive applications and devices or systems where malfunctions of these products can
+reasonably be expected to result in personal injury. They may only be used within the
+parameters of this product data sheet.
+
+The resale and/or use of products are at the Purchaser’s own risk and the Purchaser’s own
+responsibility.
+
+The Purchaser shall indemnify Bosch Sensortec from all third party claims arising from any
+product use not covered by the parameters of this product data sheet or not approved by Bosch
+Sensortec and reimburse Bosch Sensortec for all costs in connection with such claims.
+
+The Purchaser accepts the responsibility to monitor the market for the purchased products,
+particularly with regard to product safety, and inform Bosch Sensortec without delay of any
+security relevant incidents.
+
+9.3 Application examples and hints
+
+With respect to any examples or hints given herein, any typical values stated herein and/or any
+information regarding the application of the device, Bosch Sensortec hereby disclaims any and
+all warranties and liabilities of any kind, including without limitation warranties of non-
+infringement of intellectual property rights or copyrights of any third party. The information given
+in this document shall in no event be regarded as a guarantee of conditions or characteristics.
+They are provided for illustrative purposes only and no evaluation regarding infringement of
+intellectual property rights or copyrights or regarding functionality, performance or error has
+been made.
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">Datasheet
+
+i
+BOSCH BMP280 Digital Pressure Sensor Page 48
+10. Document history and modification
+Rev. No | Chapter Description of modification/changes Date
+0.1 Document creation 2012-08-06
+9.2 Change of product use
+1.0 Update of min/max data (only for restricted version) | 2013-11-26
+Table 2
+Added comment on the sampling rate
+1.3.3.1 Changed value for resolution, values for osrs_p 9014-02-10
+a settings changed
+1.1 5.2 Changed sentence and added drawing 2014-02-18
+3.7 Added max values for current consumption 2014-05-08
+4.5.3 Modified write in normal mode
+1.11 2014-06-25
+5.2 Modified SDI/SCK ESD drawing
+1 Changed minfmax values for standby current, only 9014-07-12
+valid for 25 °C
+1.12
+Table 1 Pressure resolution 0.16Pa 2014-07-12
+Page 2 New technical reference codes added
+1.13 2014-11-12
+7.3 New details about laser marking added
+Table 6 Changed contents of table
+2015-05-04
+1.14 Page 1 Removed TRC 0 273 300 354 &amp; 0273 300 391
+Page 44 Updated RoHS directive to 2011/65/EU effective 8 9015-05-07
+June 2011
+
+Bosch Sensortec GmbH
+Gerhard-Kindler-Strasse 8
+72770 Reutlingen / Germany
+
+contact@bosch-sensortec.com
+www.bosch-sensortec.com
+
+Modifications reserved | Printed in Germany
+Specifications subject to change without notice
+Document number: BST-BMP280-DS001-11
+
+Revision_1.14_052015
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+
+Bosch Sensortec
+
+</div>
+            
+            <div class="annotation">
+                <a href="http://www.bosch-sensortec.com/">http://www.bosch-sensortec.com/</a>
+            </div>
+            
+        </div>
+        
+        <div class="page">
+            <div class="ocr">fi Datasheet
+BOSCH BMP280 Digital Pressure Sensor Page 49
+
+BST-BMP280-DS001-11 | Revision 1.14 | May 2015 Bosch Sensortec
+
+© Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to
+third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany.
+Note: Specifications within this document are subject to change without notice. Not intended for publication.
+</div>
+            
+        </div>
+        
+    </body>
+</html>
