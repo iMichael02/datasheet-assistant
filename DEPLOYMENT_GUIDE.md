@@ -752,7 +752,7 @@ class RequireBearer:
 app = RequireBearer(mcp.streamable_http_app())
 ```
 
-Security follows the Lab 4 notebook (`Lab4_MCP_OpenWebUI.ipynb`, cells 25 and 33).
+Security follows the Lab 4 notebook (`Lab4_MCP_OpenWebUI.ipynb`, cells 25 and 33; kept locally, not in the repo).
 `RequireBearer` wraps the whole ASGI app and answers **401** unless the header is exactly
 `Authorization: Bearer <MCP_API_KEY>` (constant-time comparison). `TransportSecuritySettings`
 answers **421** for a Host header not in `MCP_ALLOWED_HOSTS` (comma-separated) and **403** for a
