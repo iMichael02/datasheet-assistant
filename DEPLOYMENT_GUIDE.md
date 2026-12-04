@@ -41,7 +41,7 @@ Here is which lab each technology comes from and what it does in this project:
      │ ollama :11434│  │ datasheet-mcp  │◄─┘ (optional)
      │ (local CPU)  │  │ :8000/mcp      │
      └──────────────┘  └────────────────┘
-                 └── also: EPF GPU Ollama  https://locallm.mde.epf.fr/ollama  (API key)
+                 └── also: EPF GPU Ollama  https://locallm.mtp.epf.fr/ollama  (API key)
                                            or http://10.3.50.48:11434 (lab GPU)
 ```
 
@@ -351,7 +351,7 @@ inside the sub-folders.
 ```dotenv
 PUBLIC_URL=https://k2vm-XXX.mde.epf.fr
 WEBUI_SECRET_KEY=<openssl rand -hex 32>
-LLM_API_KEY=<course key for locallm.mde.epf.fr>
+LLM_API_KEY=<course key for locallm.mtp.epf.fr>
 MCP_API_KEY=<openssl rand -hex 32>
 ```
 
@@ -472,7 +472,7 @@ You use up to three Ollama backends. Each one has a job:
 | Backend | URL (as seen from Open WebUI / n8n) | Auth | Used for |
 |---|---|---|---|
 | Local CPU Ollama (container from step 5) | `http://ollama:11434` | none (Docker network only) | embeddings for RAG, the `datasheet-bot` Modelfile baseline, offline fallback |
-| Shared EPF GPU Ollama | `https://locallm.mde.epf.fr/ollama` | `LLM_API_KEY` | bigger chat models for demos and the evaluation runs |
+| Shared EPF GPU Ollama | `https://locallm.mtp.epf.fr/ollama` | `LLM_API_KEY` | `gemma4:26b`, the large chat model for demos and the evaluation runs |
 | Lab GPU node (Lab 5) | `http://10.3.50.48:11434` | none (EPF network only) | the n8n agent (step 11) |
 
 ### 6.1 Choose the local models (8 GB RAM, 4 cores)
@@ -485,7 +485,7 @@ You use up to three Ollama backends. Each one has a job:
 
 Do **not** run 7B+ models on the VM. With Open WebUI (~1 GB+), n8n and the OS also in RAM, a
 7B model (~4.7 GB at Q4 plus its context) leaves almost nothing free and answers at a few
-tokens/s. Use the GPU server for anything larger than 3B.
+tokens/s. Use the GPU server (`gemma4:26b`) for anything larger than 3B.
 
 ### 6.2 Pull and check the local models
 
@@ -501,7 +501,7 @@ docker exec ollama ollama show llama3.2:3b | sed -n '/Capabilities/,/^$/p'
 docker exec ollama ollama show nomic-embed-text | sed -n '/Capabilities/,/^$/p'
 
 # Open WebUI must reach Ollama through the Docker network
-docker exec open-webui curl -s http://ollama:11434/api/tags | grep -o '"name":"[^"]*"'
+docker exec open-webui curl -s http://ollama:11434/api/tags | grep -o '"name": *"[^"]*"'
 docker exec open-webui curl -s http://ollama:11434/api/embed \
   -d '{"model":"nomic-embed-text","input":"BMP280 supply voltage"}' | head -c 120; echo
 ```
@@ -528,38 +528,66 @@ Two settings from Lab 2 matter here:
 
 ### 6.3 Connect the shared EPF GPU server
 
-1. Test the key from the VM first, which also lists the models the server offers:
+1. Test the key from the VM first. This also lists the models your key can use:
 
    ```bash
    source ~/datasheet-assistant/.env
    curl -s -H "Authorization: Bearer $LLM_API_KEY" \
-     https://locallm.mde.epf.fr/ollama/api/tags | grep -o '"name":"[^"]*"'
+     https://locallm.mtp.epf.fr/ollama/api/tags | grep -o '"name": *"[^"]*"'
    ```
 
-   An empty answer or `401` means a wrong key. A timeout means the VM can't reach the server.
+   Expected output: `"name":"gemma4:26b"`. It is currently the only model the course key can
+   use. `{"detail":"Not authenticated"}` or `401` means the key is missing or wrong. A timeout
+   means the VM can't reach the server.
+
+   > **The server moved:** the Lab 1 address `locallm.mde.epf.fr` is replaced for good by
+   > `locallm.mtp.epf.fr`. The root `https://locallm.mtp.epf.fr/` is an Open WebUI web page, and
+   > the Ollama API is under **`/ollama`**. Always use `https://locallm.mtp.epf.fr/ollama`.
 2. In Open WebUI go to **Admin Settings → Connections → Ollama API → +**:
-   - URL `https://locallm.mde.epf.fr/ollama`, with no `/api` or `/v1` (Lab 1).
+   - URL `https://locallm.mtp.epf.fr/ollama`, with no `/api` or `/v1` (Lab 1), and not the
+     bare root URL.
    - API key: the value of `LLM_API_KEY` **without** `Bearer ` (Open WebUI adds it).
-   - If the form has a **Prefix ID** field, set it to `gpu`. Open WebUI merges same-named models
-     from different connections and sends each request to either one. With the prefix,
-     `gpu.llama3.2:3b` and the local `llama3.2:3b` stay separate, so your timings are not mixed.
-   - Save, then refresh the page. The GPU models appear in the model picker next to the local ones.
-3. Pick one or two GPU chat models from the list (larger than 3B, ideally 7–14B). Check that
-   they support tools, since steps 9–11 need it:
+   - **Prefix ID** (optional): `gpu`. Open WebUI merges same-named models from different
+     connections and sends each request to either one. `gemma4:26b` has no local namesake, so
+     there is no clash today. The prefix only matters if the server later adds a model you also
+     run locally.
+   - Save, then refresh the page. `gemma4:26b` (or `gpu.gemma4:26b`) appears in the model picker
+     next to the local models.
+3. Check that `gemma4:26b` supports tools, since steps 9–11 need it. Use the **exact** name
+   from step 1, because any other name returns `403 {"detail":"Model not found"}`:
 
    ```bash
-   curl -s -H "Authorization: Bearer $LLM_API_KEY" https://locallm.mde.epf.fr/ollama/api/show \
-     -d '{"model":"MODEL_NAME"}' | grep -o '"capabilities":\[[^]]*\]'
+   # the Content-Type header is required: the server is an Open WebUI proxy that only reads JSON bodies
+   curl -s -H "Authorization: Bearer $LLM_API_KEY" -H "Content-Type: application/json" \
+     https://locallm.mtp.epf.fr/ollama/api/show -d '{"model":"gemma4:26b"}' \
+     | grep -o '"capabilities": *\[[^]]*\]'
    ```
 
+   Look for `"tools"` in the list. If nothing is printed, run it once without the `grep` to see
+   the error. If the answer has no `capabilities` field, test a tool call directly:
+
+   ```bash
+   curl -s -H "Authorization: Bearer $LLM_API_KEY" -H "Content-Type: application/json" \
+     https://locallm.mtp.epf.fr/ollama/api/chat -d '{"model":"gemma4:26b","stream":false,
+     "messages":[{"role":"user","content":"What is the weather in Paris?"}],
+     "tools":[{"type":"function","function":{"name":"get_weather","description":"Get weather",
+     "parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]}' \
+     | grep -o '"tool_calls"\|does not support tools'
+   ```
+
+   The first call can be slow if the server has to load the 26B model first. If `gemma4:26b`
+   does **not** support tools, keep it for the "model only", Modelfile-style and RAG
+   comparisons, and use `llama3.2:3b` / `qwen2.5:3b` for the tool and MCP steps (9–10).
+
 4. You cannot `ollama create` on the shared server, so the step 7 Modelfile only works locally.
-   For a GPU model, put the **same system prompt and temperature 0.1** in an Open WebUI
-   **Workspace → Models** entry (system prompt + Advanced Params). That way both backends use the
+   Instead, create **Workspace → Models → +** named **"Datasheet Assistant (GPU)"** with base
+   model `gemma4:26b`. Paste the **same system prompt** as `Modelfile.datasheet` and set
+   **temperature 0.1** and **num_ctx 8192** under Advanced Params. Both backends then follow the
    same instructions and stay comparable in step 12.
 5. The key lives in Open WebUI's database once saved. It stays in `.env` only for the `curl`
    tests. Never put it in `docker-compose.yml` or in the repo.
 
-**Lab GPU node for n8n (step 11):** `curl -s http://10.3.50.48:11434/api/tags | grep -o '"name":"[^"]*"'`.
+**Lab GPU node for n8n (step 11):** `curl -s http://10.3.50.48:11434/api/tags | grep -o '"name": *"[^"]*"'`.
 It needs no key but only answers inside the EPF network. In n8n it goes in the Ollama
 credential (Lab 5).
 
@@ -588,7 +616,7 @@ Fill in one row per backend and model:
 |---|---|---|---|---|---|
 | CPU | llama3.2:3b | | | | |
 | CPU | qwen2.5:3b | | | | |
-| GPU | … | | | | |
+| GPU | gemma4:26b | – (remote server) | | | |
 
 For tokens/s, use `--verbose` locally. In Open WebUI, hover the **ⓘ** under an answer (it shows
 `response_token/s`, as in your Lab 1 report). These no-RAG rows are the "model only" baseline
@@ -600,10 +628,42 @@ that step 12 compares with Modelfile, RAG and tools.
 |---|---|
 | `model requires more system memory` | Another model is still loaded: `docker exec ollama ollama stop <model>`, or use a smaller model / the GPU |
 | First answer takes 30 s or more, the next ones are fast | Model loading from disk. Normal; keep-alive keeps it loaded afterwards |
-| No GPU models in the picker | URL with `/api` or `/v1`, key with `Bearer `, or the server is unreachable. Re-run the `curl` test in 6.3 |
+| No GPU models in the picker | Old `locallm.mde.epf.fr` URL, URL without `/ollama` or with `/api` / `/v1`, key with `Bearer `, or the server is unreachable. Re-run the `curl` test in 6.3 |
+| `403 {"detail":"Model not found"}` from the GPU server | The model name isn't one your key can use (e.g. `llama3.2:3b`). Use the exact name from `/api/tags`: `gemma4:26b` |
 | Same model answers fast then slow at random | Same name on both connections, merged by Open WebUI. Set a Prefix ID (6.3) |
 | `client version … is too new` / `is too old` from `docker` | Client/daemon API mismatch, or a leftover `DOCKER_API_VERSION`. See step 3 |
-| Tool calls ignored | The model lacks the `tools` capability (`ollama show`), or Function Calling is not set to Native (step 9) |
+| Tool calls ignored, or printed as JSON | The model lacks the `tools` capability (`ollama show`), or it doesn't produce real tool calls in native mode. Try another model, or Function Calling = Legacy (see below) |
+| The answer is raw JSON such as `{"type":"function","name":"get_config","parameters":{…}}` | Function Calling *Default* (= native) sends Open WebUI's built-in tools, and `llama3.2:3b` prints an invented call. Set Function Calling to **Legacy**. See below |
+
+**Raw JSON function calls instead of answers (seen with `llama3.2:3b`): cause confirmed.**
+In this Open WebUI version, Function Calling **Default = native mode**, and the old
+prompt-based mode is called **Legacy**. In native mode, Open WebUI sends its own built-in tools
+(notes, memory, knowledge search…) with **every** request, even when no tool is ticked on the
+model or switched on in the chat. `llama3.2:3b` then tries to call a tool, often one it invents
+(`get_config`, `ds18b20_accuracy`). It writes the call as JSON text that Ollama doesn't
+recognise as a tool call, so nothing runs and the JSON appears as the answer. Asking the same
+question in the terminal (`docker exec -it ollama ollama run llama3.2:3b "…"`), where no tools
+are sent, gives a normal plain-text answer.
+
+**Fix for the "model only" baseline (6.5) and the Modelfile baseline (step 7):**
+- **Chat Controls → Function Calling** (sliders icon): **Legacy**. With no tools enabled,
+  Legacy sends no tools, so the model answers in plain text.
+- To make it permanent for a model: **Admin Panel → Settings → Models → \<model\> → Advanced
+  Params → Function Calling: Legacy**.
+- Use a **new chat for every question**. Otherwise one JSON reply makes the model copy that
+  format for the following questions.
+
+When you add real tools (steps 9–10), choose the mode per model. Test it with a question that
+needs a tool:
+- **Native** (Default): the cleanest path, and needed for MCP tool traces. Use it with models
+  that return real tool calls, e.g. try `qwen2.5:3b` and `gemma4:26b`.
+- **Legacy:** Open WebUI first asks the model in a separate prompt which tool to use, then
+  runs it. It is slower but more forgiving, so use it for `llama3.2:3b` if native mode prints
+  JSON again.
+
+In the 6.5 table, count such a reply as **incorrect** (no usable value). It is a good
+"model only" failure to quote in the report, next to invented values such as "the DHT22 needs
+3.3 V" (the datasheet says 3.3–5.5 V DC, p. 1).
 
 ## 7. Baseline: system prompt / Modelfile (Lab 2)
 
@@ -665,8 +725,11 @@ Go to **Workspace → Tools → +** and create a small Python tool, for example
 
 Also look at 2–3 community tools (<https://docs.openwebui.com/features/plugin/tools/>), such as
 a calculator or a web scraper for manufacturer pages. Enable the tool on the Datasheet Assistant
-model and set **Function calling = Native**. This answers the Lab 2 lesson: let code calculate
-and let the LLM explain.
+model. Choose **Function Calling** per model (see 6.6): **Default = Native** for models that
+return real tool calls (try `qwen2.5:3b`, `gemma4:26b`), and **Legacy** for `llama3.2:3b` if it
+prints JSON instead of running the tool. Ask "Convert 25 °C to °F" and check that the tool
+actually runs (the answer shows a tool-call trace). This answers the Lab 2 lesson: let code
+calculate and let the LLM explain.
 
 ## 10. MCP server for structured datasheet access (Lab 4, Exercises 3–7)
 
@@ -918,7 +981,7 @@ docker exec open-webui curl -s -o /dev/null -w "%{http_code}\n" http://datasheet
 source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
   -H "Authorization: Bearer $MCP_API_KEY" -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | grep -o '"name":"[a-z_]*"'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | grep -o '"name": *"[a-z_]*"'
 ```
 
 - **Native MCP (recommended):** go to **Admin Settings → Integrations → External Tool Servers → +**. Set type **MCP Streamable HTTP**, URL `http://datasheet-mcp:8000/mcp`, Bearer auth with
