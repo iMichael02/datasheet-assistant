@@ -2,6 +2,8 @@
 
 Source: `sensors/Maxim_MAX31855_thermocouple_datasheet.pdf` (text re-extracted for RAG; see INDEX.md)
 
+[Maxim MAX31855 thermocouple datasheet, page 1 of 13]
+
 19-5793; Rev 2; 2/12
 
   MAX31855
@@ -49,8 +51,9 @@ For pricing, delivery, and ordering information, please contact Maxim Direct at 
 or visit Maxim’s website at www.maxim-ic.com.
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 2 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
 ABSOLUTE MAXIMUM RATINGS
@@ -102,8 +105,9 @@ DC ELECTRICAL CHARACTERISTICS
    Maxim Integrated Products  2
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 3 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
 THERMAL CHARACTERISTICS
@@ -172,8 +176,9 @@ sensitivity) (Note 4)  TTHERMOCOUPLE = -50°C to +1768°C,
    Maxim Integrated Products  3
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 4 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
 THERMAL CHARACTERISTICS (continued)
@@ -225,8 +230,9 @@ Note 7: For all pins except T+ and T- (see the Thermocouple Input Bias Current p
    Maxim Integrated Products  4
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 5 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
   Serial-Interface Diagrams
@@ -256,8 +262,9 @@ Figure 2. Serial-Interface Timing
    Maxim Integrated Products  5
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 6 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
   Typical Operating Characteristics
@@ -321,8 +328,9 @@ Figure 2. Serial-Interface Timing
    Maxim Integrated Products  6
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 7 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
   Pin Configuration  Pin Description
@@ -370,8 +378,9 @@ TOP VIEW
    Maxim Integrated Products  7
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 8 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
   Detailed Description  for the difference between the thermocouple cold-
@@ -433,8 +442,9 @@ Table 1. Thermocouple Wire Connections and Nominal Sensitivities
    Maxim Integrated Products  8
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 9 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
 the same temperature as the board on which the device  During fault detection, the connections from the exter-
@@ -503,8 +513,9 @@ the T+ and T- terminals.
    Maxim Integrated Products  9
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 10 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
 Table 2. Memory Map—Bit Weights and Functions
@@ -556,8 +567,9 @@ thermocouple type.
    Maxim Integrated Products  10
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 11 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
   Applications Information  The thermocouple system’s accuracy can also be
@@ -587,8 +599,9 @@ device’s temperature measurement accuracy.  couple resistance.
    Maxim Integrated Products  11
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 12 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
   Ordering Information
@@ -621,8 +634,9 @@ to the package regardless of RoHS status.
    Maxim Integrated Products  12
 
 ---
+[Maxim MAX31855 thermocouple datasheet, page 13 of 13]
 
-  MAX31855
+MAX31855
   Cold-Junction Compensated
   Thermocouple-to-Digital Converter
   Revision History
@@ -643,5 +657,3 @@ Characteristics table are guaranteed. Other parametric values quoted in this dat
 
 Maxim Integrated Products, 120 San Gabriel Drive, Sunnyvale, CA 94086 408-737-7600  13
 © 2012 Maxim Integrated Products  Maxim is a registered trademark of Maxim Integrated Products, Inc.
-
----

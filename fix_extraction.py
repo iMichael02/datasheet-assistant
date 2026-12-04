@@ -4,6 +4,7 @@
 - Aosong AM2302/AM2303: pypdf splits the text into one character per line -> use `pdftotext -layout`.
 - Maxim MAX31855: symbol font maps '°' to 'N' and 'µ' to 'F' (e.g. '+125NC', '900 1500 FA') -> repair.
 Output: data/datasheets/rag_text/<name>.md. Upload these to Open WebUI INSTEAD of the matching PDFs.
+Each page starts with "[<title>, page N of M]" (pages separated by "---").
 """
 import re, subprocess, pathlib
 
@@ -32,6 +33,14 @@ def fix_maxim_symbols(t):
     t = re.sub(r"\bFV\b", "µV", t); t = re.sub(r"\bFA\b", "µA", t)
     return t
 
+def page_headers(t, title):
+    """Start every page with '[<title>, page N of M]' so each chunk names its part and page
+    (better retrieval, page numbers in citations). Pages stay separated by '---'."""
+    pages = t.split("\n---\n")
+    while pages and not pages[-1].strip("- \n"): pages.pop()   # trailing form feed -> empty last page
+    return "\n---\n".join(f"[{title}, page {i} of {len(pages)}]\n\n{p.strip()}\n"
+                          for i, p in enumerate(pages, 1))
+
 jobs = {
     "Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf": None,
     "Aosong_AM2303_humidity_temperature_datasheet.pdf": None,
@@ -42,7 +51,9 @@ for name, fix in jobs.items():
     pdf = SRC / name
     text = tidy(pdftotext(pdf))
     if fix: text = fix(text)
-    header = (f"# {pdf.stem.replace('_', ' ')}\n\n"
+    title = pdf.stem.replace('_', ' ')
+    text = page_headers(text, title)
+    header = (f"# {title}\n\n"
               f"Source: `sensors/{name}` (text re-extracted for RAG; see INDEX.md)\n\n")
     (OUT / f"{pdf.stem}.md").write_text(header + text, encoding="utf-8")
     print(f"{OUT / (pdf.stem + '.md')}: {len(text.split())} words")

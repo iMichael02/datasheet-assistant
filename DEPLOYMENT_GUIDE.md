@@ -273,6 +273,7 @@ so the whole corpus was tested with pypdf 7.2 (compared with `pdftotext -layout`
 problem files to `data/datasheets/rag_text/`:
 - Aosong files: re-extracted with `pdftotext -layout`, with the repeated sales-contact footer removed.
 - MAX31855: `NC`→`°C`, `FA`→`µA`, `FV`→`µV`. The `DNC` (Do Not Connect) pin label is kept.
+- Every page starts with a header such as `[Maxim MAX31855 thermocouple datasheet, page 4 of 13]`.
 
 ```bash
 python3 fix_extraction.py      # re-run if the PDFs change
@@ -649,7 +650,9 @@ are sent, gives a normal plain-text answer.
 - **Chat Controls → Function Calling** (sliders icon): **Legacy**. With no tools enabled,
   Legacy sends no tools, so the model answers in plain text.
 - To make it permanent for a model: **Admin Panel → Settings → Models → \<model\> → Advanced
-  Params → Function Calling: Legacy**.
+  Params → Function Calling: Legacy**. On the same page, the **Builtin Tools** row (Time &
+  Calculation, Ask User, Memory, …) lists the tools native mode sends. Untick them all for the
+  baselines.
 - Use a **new chat for every question**. Otherwise one JSON reply makes the model copy that
   format for the following questions.
 
@@ -695,23 +698,181 @@ Lab 2 showed that small models still invent numbers, so rule 4 and the tools bel
 
 ## 8. RAG on the datasheets (Lab 4)
 
-1. **Admin Settings → Documents:**
-    - Embedding engine Ollama, model `nomic-embed-text`.
-    - **Hybrid search ON** (BM25 + vectors). Part numbers like "BMP280" match much better with BM25.
-      Add a reranker if RAM allows.
-    - Chunk size about 800–1000 and overlap about 150–200. Datasheet tables break with small chunks.
-    - Top-K about 5.
-    - Content extraction: try the default first. If tables come out badly, switch to
-      **Apache Tika** (the existing `out*.html` files show Tika output) or **Docling**, each as an
-      extra container.
-    - Write down every setting. These are the "custom RAG parameters" you compare in the report.
-2. **Workspace → Knowledge → +:** create the collection `Industrial Datasheets` and upload
-   `data/datasheets/*`, i.e. the PDFs **except** the 3 Aosong PDFs and the MAX31855 PDF. Use the
-   4 cleaned files in `data/datasheets/rag_text/` instead (see step 4.5), and add `INDEX.md`.
-3. **Workspace → Models → +:** create **"Datasheet Assistant"** with base model `datasheet-bot`
-   (or a GPU model). Attach the Knowledge collection and enable citations.
-4. Test with questions whose answers you know, for example "What is the supply voltage range of
-   the BMP280?" or "What is the DS18B20 accuracy between −10 °C and +85 °C?" Check the cited chunk.
+RAG = Retrieval-Augmented Generation. Open WebUI splits every uploaded document into **chunks**,
+turns each chunk into a vector with the **embedding model**, and stores the vectors in its
+built-in vector database. For each question, it retrieves the most relevant chunks (**Top-K**)
+and pastes them into the prompt with a **RAG template**. The model then answers from these
+chunks and cites them. Every setting below changes what the model sees, so they are the "custom
+RAG parameters" Lab 4 asks you to explore.
+
+> Menu names move a little between Open WebUI versions. Everything below is under
+> **Admin Panel → Settings → Documents** unless another location is given.
+
+### 8.1 Configure the document pipeline (Admin Panel → Settings → Documents)
+
+Start with this **baseline configuration (config A)**. Write it down exactly. Step 12 compares
+it with variants.
+
+| Setting | Value (config A) | Why |
+|---|---|---|
+| **Content Extraction Engine** | *Default* | It is `pypdf`, which keeps the spec-table rows intact (step 4.5). The 4 PDFs that break it are replaced by `rag_text/` files |
+| PDF Extract Images (OCR) | off | No scanned pages in the corpus (step 4.5); OCR only costs time |
+| **Text Splitter** | *Default* (character) | Chunk size is then in characters |
+| **Chunk Size** | **1000** | A spec-table row with its conditions is 200–600 characters, so 1000 keeps a row and its header together |
+| **Chunk Overlap** | **200** | A table that crosses a chunk border still appears whole in one of the two chunks |
+| **Embedding Model Engine** | *Ollama*, URL `http://ollama:11434` | Embeddings stay local (6.4) |
+| **Embedding Model** | `nomic-embed-text` | Pulled in 6.2 |
+| **Hybrid Search** | **on** | BM25 keyword search finds exact part numbers ("BMP280", "0x76") that vectors miss |
+| Reranking Model | empty for config A | The default reranker runs inside the Open WebUI container and needs about 1–2 GB RAM. Try it in config D (8.6) if `docker stats` shows room |
+| **Top K** | **5** | With Hybrid Search on, these are the candidates **per search**: 5 from vectors + 5 from BM25, so up to 10 different chunks |
+| **Top K Reranker** | **10** (default) | How many candidates are kept for the prompt. 10 keeps them all, so BM25 matches on part numbers are never dropped. Up to 10 × 1000 characters ≈ 2600 tokens, which fits in `num_ctx 8192`. Only used with Hybrid Search on |
+| Relevance Threshold | 0 | Don't filter yet. Raise it later if irrelevant chunks show up |
+| **Full Text Threshold (Characters)** | **0** | Files shorter than the threshold skip chunking and go into the prompt whole. At the default 50000, 11 of the 15 files (≈ 230,000 characters, ≈ 58k tokens) would bypass retrieval and overflow `num_ctx 8192`. `0` = always use retrieval |
+| Full Text Threshold Type | *Default (Character)* | Only matters when the threshold isn't 0 |
+| **Always Use Full Text** | **off** | Sends whole documents regardless of size. Older versions call it *Full Context Mode* |
+| RAG Template | default | Optional improvement in 8.5 |
+
+Click **Save**. Chunk and extraction settings apply to files processed **after** the change.
+To apply new values to files already uploaded, use **Reindex Knowledge Base Vectors** at the
+bottom of the Documents page. If the retrieved chunks don't change, delete the collection and
+upload again (8.2).
+
+> **Never mix embedding models.** If you change the embedding model, reindex everything:
+> vectors from two models can't be compared, and retrieval silently returns nonsense.
+
+### 8.2 Create the Knowledge collection and upload the files
+
+**Workspace → Knowledge → +** → name `Industrial Datasheets`, description "EPF sensor
+datasheets and the Rigol DS1000E oscilloscope", and visibility **Private** (or your group). Then
+drag in exactly these **15 files** from your laptop's copy of `data/datasheets/`:
+
+| Folder | Files to upload | Count |
+|---|---|---|
+| `sensors/` | `Bosch_BMP180_pressure_datasheet.pdf`, `Bosch_BMP280_pressure_datasheet.pdf`, `Maxim_DS18B20_temperature_datasheet.pdf`, `NXP_MPL3115A2_altimeter_datasheet.pdf`, `Sonbest_SLHT5_humidity_temperature_datasheet.pdf`, `TE_HTU21D_humidity_temperature_datasheet.pdf`, `TI_HDC1008_humidity_temperature_datasheet.pdf`, `TI_TMP006_IR_temperature_user_guide.pdf` | 8 |
+| `instruments/` | `Rigol_DS1000E_oscilloscope_datasheet.pdf`, `Rigol_DS1000E_oscilloscope_user_guide.pdf` | 2 |
+| `rag_text/` | `Aosong_AM2302_DHT22_humidity_temperature_datasheet.md`, `Aosong_AM2303_humidity_temperature_datasheet.md`, `Aosong_AM2303_module_datasheet.md`, `Maxim_MAX31855_thermocouple_datasheet.md` | 4 |
+| `data/datasheets/` | `INDEX.md` | 1 |
+
+**Do not upload** the 3 Aosong PDFs or the MAX31855 PDF. Their text extracts as one character
+per line or with broken symbols (step 4.5), and duplicates of the same document compete for the
+Top-K slots. The `.md` replacements carry the same content in clean text.
+
+Wait until every file shows as processed (no spinner), then open 2–3 of them in the collection
+and read the extracted text. Check, for example, that BMP280 p. 8 shows `±1.7 hPa` next to
+`−20 … 0 °C`, and that the MAX31855 file says `°C`, not `NC`.
+
+`INDEX.md` matters for questions that span several parts ("Which sensors measure humidity?",
+"Which parts share I²C address 0x40?"). No single datasheet answers these.
+
+**Page headers in `rag_text/`:** every page of the 4 `.md` files starts with a line like
+`[Maxim MAX31855 thermocouple datasheet, page 4 of 13]`, so each chunk names its part and page and
+citations show the page. It also improves retrieval: in a local test it moved the chunk to 7th (vector) and 1st (keyword). Without the header, the MAX31855 conversion-time
+chunk (R4) ranked 10th in vector search, behind the DS18B20 "conversion time" chunks, and the bot
+answered "Not found". If you uploaded older copies of these files (without headers), delete them
+from the collection and upload the new ones. The MCP server still splits pages on `---` (the header is just one extra line
+per page), so its page numbers stay the same.
+
+### 8.3 Create the RAG model
+
+**Workspace → Models → +**:
+
+| Field | Local model | GPU model |
+|---|---|---|
+| Name | **Datasheet Assistant** | **Datasheet Assistant (GPU)** (extends the 6.3 model) |
+| Base model | `datasheet-bot` (step 7) | `gemma4:26b` |
+| System prompt | empty: `datasheet-bot` already has it | same text as `Modelfile.datasheet` |
+| Knowledge | `Industrial Datasheets` | `Industrial Datasheets` |
+| Features (older versions: *Capabilities*) | **Citations** on. Code Interpreter, Web Search, Image Generation, Vision **off** (File Upload may stay on) | same (Vision only if you need images) |
+| **Builtin Tools** | **untick all** (Time & Calculation, Ask User, Memory, …) for the RAG baseline | same |
+| Tools / Skills | None (tools come in steps 9–10) | None |
+| Advanced Params | Function Calling **Legacy** (6.6), temperature 0.1 | Function Calling **Legacy**, temperature 0.1, `num_ctx` 8192 |
+
+**Builtin Tools** are the Open WebUI tools that native function calling sends with every request
+(6.6). Unticking them keeps the baseline clean in either mode. With Function Calling
+**Legacy**, the retrieved chunks are always inserted into the prompt (classic RAG). In native
+mode, some versions let the model search the Knowledge collection through a built-in tool instead,
+and a 3B model often doesn't call it, so it answers without datasheet context.
+
+Attaching the collection to the model makes **every** chat with it use RAG. Alternatively,
+type `#` in a chat to attach the collection to one message only, which is useful to compare
+with and without RAG on the same model.
+
+### 8.4 Test retrieval and answers
+
+Ask each question in a **new chat** with *Datasheet Assistant*. Then click the citation under
+the answer and check **which chunk was retrieved**: a wrong answer with the right chunk is a
+model problem, while a wrong chunk is a retrieval problem. All expected answers are verified in
+`mcp/specs.json`.
+
+| # | Question | Expected answer (source) | Tests |
+|---|---|---|---|
+| R1 | What is the supply voltage range of the BMP280? | VDD 1.71–3.6 V, VDDIO 1.2–3.6 V (p. 7) | table retrieval |
+| R2 | What is the DS18B20 accuracy between −10 °C and +85 °C? | ±0.5 °C (p. 19) | value + condition |
+| R3 | What supply voltage does the DHT22 need? | 3.3–5.5 V DC (p. 1); p. 5 table: max 6 V | alias DHT22 → AM2302, `rag_text` file |
+| R4 | What is the MAX31855 conversion time? | typ 70 ms, max 100 ms (p. 4) | `rag_text` file, fixed symbols |
+| R5 | What is the bandwidth of the Rigol DS1052E? | 50 MHz (datasheet p. 3) | instrument docs, model variants |
+| R6 | Which sensors can I use on the same I²C bus as an HTU21D? | HTU21D is 0x40, so HDC1008 clashes at ADR0 = ADR1 = GND | multi-document, `INDEX.md` |
+| R7 | What is the supply voltage of the TMP006? | "Not found in the available datasheets" (only the user guide is in the corpus) | refusal instead of guessing |
+
+Record, for each question, whether the right document was retrieved and whether the answer
+was correct and cited. These rows are the "RAG" configuration in step 12.
+
+### 8.5 Optional: a stricter RAG template
+
+The default template already asks the model to cite sources. For datasheets, also require
+values with units and conditions. In **Documents → RAG Template**, add these lines to the
+default text (keep its `{{CONTEXT}}` placeholder unchanged):
+
+```
+- Quote every value with its unit and its test conditions (supply voltage, temperature, min/typ/max).
+- Name the document (and page if visible) each value comes from.
+- If the context does not contain the answer, reply exactly: "Not found in the available datasheets."
+```
+
+Re-run 8.4 and compare. Count this as its own configuration, because it changes the prompt.
+
+### 8.6 Experiment with the parameters (for the report)
+
+Change **one parameter at a time**, reindex if needed, and re-run R1–R7:
+
+| Config | Change from A | What you learn |
+|---|---|---|
+| A | baseline (8.1) | reference |
+| B | Chunk Size 500 / Overlap 100 | Do smaller chunks cut tables apart? |
+| C | Hybrid Search **off** | How much BM25 helps for part numbers and addresses |
+| D | Reranker on (default model), Top K 10 → Top K Reranker 5 | Better ranking with fewer chunks vs RAM and latency (`docker stats`) |
+| E | Content Extraction = **Apache Tika** | Does another extractor change the table text? |
+| F | Top K Reranker 3 / 5 (Top K 5) | Fewer chunks in the prompt: less noise, but are keyword matches lost? |
+| G | Full Text Threshold 50000 (the default) | Whole short datasheets vs chunks: accuracy, latency and context overflow on the local model, compared with `gemma4:26b` |
+
+For **config E**, add a Tika container to `docker-compose.yml`. The plain image is enough,
+since there are no scanned pages. Check free disk space first (`df -h /`), because images are
+large:
+
+```yaml
+    tika:
+        image: apache/tika:latest
+        container_name: tika
+        restart: unless-stopped
+        # no "ports:": only Open WebUI uses it, through the Docker network
+```
+
+Then `docker compose up -d tika`, set **Content Extraction Engine = Tika** with URL
+`http://tika:9998`, and reindex. Docling (`docling-serve`) is a further option, but its image
+needs several GB of disk. Skip it unless you have enlarged the VM disk (Proxmox → Hardware → Hard Disk → Resize).
+
+### 8.7 Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Upload stays on the spinner or fails | Check `docker logs --tail 50 open-webui`. Common causes: Ollama not reachable from Open WebUI, or `nomic-embed-text` not pulled (6.2) |
+| "413 Request Entity Too Large" | nginx body limit; `client_max_body_size 100M` must be in `nginx/default.conf` |
+| Answer is fine but has no citation | Citations capability off on the model, or the collection isn't attached (8.3) |
+| The right document is never retrieved for a part number | Hybrid Search off, or the part is only in a `rag_text` file that wasn't uploaded |
+| Answers quote the Rigol user guide for unrelated questions | The 166-page guide dominates the vector space. Lower Top K Reranker, add the reranker (config D), or put the user guide in a separate collection |
+| Retrieval got worse after changing settings | Files not reindexed, or the embedding model changed without a reindex (8.1) |
+| A value that is in a `rag_text` file returns "Not found" (e.g. R4) | Old copies without page headers in the collection: replace them (8.2). Then check the "Searching knowledge for …" status: if the task model rewrote the question, turn off **Admin → Settings → Interface → Retrieval Query Generation**. Check that the cited chunks contain the value; if they do, set **num_ctx 8192** explicitly on the model |
+| Model replies with JSON function calls | Function Calling is still *Default*/native: set **Legacy** on the model (6.6) |
 
 ## 9. Open WebUI Tools (Lab 4, Exercise 2)
 

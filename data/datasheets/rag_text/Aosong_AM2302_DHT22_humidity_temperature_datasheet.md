@@ -2,6 +2,8 @@
 
 Source: `sensors/Aosong_AM2302_DHT22_humidity_temperature_datasheet.pdf` (text re-extracted for RAG; see INDEX.md)
 
+[Aosong AM2302 DHT22 humidity temperature datasheet, page 1 of 5]
+
 Your specialist in innovating humidity & temperature sensors
 
 Standard AM2302 /DHT22
@@ -42,8 +44,9 @@ harsh application occasions. Single-row packaged with four pins, making the conn
   Interchangeability  fully interchangeable
 
 ---
+[Aosong AM2302 DHT22 humidity temperature datasheet, page 2 of 5]
 
-  Your specialist in innovating humidity & temperature sensors
+Your specialist in innovating humidity & temperature sensors
 
 4. Dimensions: (unit----mm)
 
@@ -67,8 +70,9 @@ different from Maxim/Dallas 1-wire bus, so it's incompatible with Dallas 1-wire 
 Illustration of our 1-wire bus:
 
 ---
+[Aosong AM2302 DHT22 humidity temperature datasheet, page 3 of 5]
 
-  Your specialist in innovating humidity & temperature sensors
+Your specialist in innovating humidity & temperature sensors
 
 DATA= 16 bits RH data+
 DATA=16  16 bits Temperature data+8 bit
@@ -104,8 +108,9 @@ See below figure for overall communication process, the interval of whole proces
 1) Step 1: MCU send out start signal to AM2302 and AM2302 send response signal to MCU
 
 ---
+[Aosong AM2302 DHT22 humidity temperature datasheet, page 4 of 5]
 
-  Your specialist in innovating humidity & temperature sensors
+Your specialist in innovating humidity & temperature sensors
   Data-bus's free status is high voltage level. When communication between MCU and AM2302 begins, MCU will
 pull low data-bus and this process must beyond at least 1~10ms to ensure AM2302 could detect MCU's signal, then
 MCU will pulls up and wait 20-40us for AM2302's response.
@@ -122,8 +127,9 @@ following high-voltage-level signal's length decide the bit is "1" or "0". See b
 the electrical connection status.
 
 ---
+[Aosong AM2302 DHT22 humidity temperature datasheet, page 5 of 5]
 
-  Your specialist in innovating humidity & temperature sensors
+Your specialist in innovating humidity & temperature sensors
 
 7. Electrical Characteristics:
   Items  Condition  Min  Typical  Max  Unit
@@ -158,5 +164,3 @@ recommended.
   * Avoid using the sensor under dew condition.
   * Don't use this product in safety or emergency stop devices or any other occasion that failure of AM2302 may
 cause personal injury.
-
----

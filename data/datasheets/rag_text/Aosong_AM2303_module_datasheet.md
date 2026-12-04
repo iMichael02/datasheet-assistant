@@ -2,6 +2,8 @@
 
 Source: `sensors/Aosong_AM2303_module_datasheet.pdf` (text re-extracted for RAG; see INDEX.md)
 
+[Aosong AM2303 module datasheet, page 1 of 7]
+
 Aosong(Guangzhou) Electronics Co.,Ltd
 ---------------------------------------------------------------------------------------------------------------------
 Tell: +86-020-36380552, +86-020-36042809  Fax: +86-020-36380562
@@ -41,8 +43,9 @@ Single-row packaged with four pins, making the connection very convenient.
   -1-
 
 ---
+[Aosong AM2303 module datasheet, page 2 of 7]
 
-  Aosong(Guangzhou) Electronics Co.,Ltd
+Aosong(Guangzhou) Electronics Co.,Ltd
 ---------------------------------------------------------------------------------------------------------------------
 Tell: +86-020-36380552, +86-020-36042809  Fax: +86-020-36380562
 http://www.aosong.com
@@ -78,8 +81,9 @@ communication.
   -2-
 
 ---
+[Aosong AM2303 module datasheet, page 3 of 7]
 
-  Aosong(Guangzhou) Electronics Co.,Ltd
+Aosong(Guangzhou) Electronics Co.,Ltd
 ---------------------------------------------------------------------------------------------------------------------
 Tell: +86-020-36380552, +86-020-36042809  Fax: +86-020-36380562
 http://www.aosong.com
@@ -117,8 +121,9 @@ Single-bus output
   -3-
 
 ---
+[Aosong AM2303 module datasheet, page 4 of 7]
 
-  Aosong(Guangzhou) Electronics Co.,Ltd
+Aosong(Guangzhou) Electronics Co.,Ltd
 ---------------------------------------------------------------------------------------------------------------------
 Tell: +86-020-36380552, +86-020-36042809  Fax: +86-020-36380562
 http://www.aosong.com
@@ -153,8 +158,9 @@ as response signal, then program of AM2303 transform data-bus's voltage level fr
   -4-
 
 ---
+[Aosong AM2303 module datasheet, page 5 of 7]
 
-  Aosong(Guangzhou) Electronics Co.,Ltd
+Aosong(Guangzhou) Electronics Co.,Ltd
 ---------------------------------------------------------------------------------------------------------------------
 Tell: +86-020-36380552, +86-020-36042809  Fax: +86-020-36380562
 http://www.aosong.com
@@ -183,8 +189,9 @@ the following high-voltage-level signal's length decide the bit is "1" or "0".
   -5-
 
 ---
+[Aosong AM2303 module datasheet, page 6 of 7]
 
-  Aosong(Guangzhou) Electronics Co.,Ltd
+Aosong(Guangzhou) Electronics Co.,Ltd
 ---------------------------------------------------------------------------------------------------------------------
 Tell: +86-020-36380552, +86-020-36042809  Fax: +86-020-36380562
 http://www.aosong.com
@@ -218,8 +225,9 @@ the electrical connection status.
   -6-
 
 ---
+[Aosong AM2303 module datasheet, page 7 of 7]
 
-  Aosong(Guangzhou) Electronics Co.,Ltd
+Aosong(Guangzhou) Electronics Co.,Ltd
 ---------------------------------------------------------------------------------------------------------------------
 Tell: +86-020-36380552, +86-020-36042809  Fax: +86-020-36380562
 http://www.aosong.com
@@ -250,5 +258,3 @@ recommended.
 may cause personal injury.
 
   -7-
-
----

@@ -2,6 +2,8 @@
 
 Source: `sensors/Aosong_AM2303_humidity_temperature_datasheet.pdf` (text re-extracted for RAG; see INDEX.md)
 
+[Aosong AM2303 humidity temperature datasheet, page 1 of 5]
+
 Your specialist in innovating humidity & temperature sensors
 
   Digital relative humidity & temperature sensor
@@ -41,8 +43,9 @@ harsh application occasions. Single-row packaged with four pins, making the conn
 4. Dimensions: (unit----mm)
 
 ---
+[Aosong AM2303 humidity temperature datasheet, page 2 of 5]
 
-  Your specialist in innovating humidity & temperature sensors
+Your specialist in innovating humidity & temperature sensors
 
   5. Electrical connection diagram:
 
@@ -82,9 +85,11 @@ the start signal, AM2303 will send response signal of 40-bit data that reflect t
 to MCU. Without start signal from MCU, AM2303 will not give response signal to MCU. One start signal for one
 response data from AM2303 that reflect the relative humidity and temperature. AM2303 will change to standby
 status when data collecting finished if it don't receive start signal from MCU again.
----
 
-  Your specialist in innovating humidity & temperature sensors
+---
+[Aosong AM2303 humidity temperature datasheet, page 3 of 5]
+
+Your specialist in innovating humidity & temperature sensors
 
 See below figure for overall communication process, the interval of whole process must beyond 2 seconds.
 
@@ -102,8 +107,9 @@ up 80us for preparation to send data. See below figure:
 following high-voltage-level signal's length decide the bit is "1" or "0". See below figures:
 
 ---
+[Aosong AM2303 humidity temperature datasheet, page 4 of 5]
 
-  Your specialist in innovating humidity & temperature sensors
+Your specialist in innovating humidity & temperature sensors
 
   Attention:
   If signal from AM2303 is always high-voltage-level, it means AM2303 is not working properly, please check
@@ -128,9 +134,11 @@ can recover after working in abnormal operating condition to calibrated status, 
   Step two: After step one, keep the AM2303 sensor at condition of Temperature 20~30Celsius, humidity
 >70%RH for 5 hours.
 (4) Attention to temperature's affection
----
 
-  Your specialist in innovating humidity & temperature sensors
+---
+[Aosong AM2303 humidity temperature datasheet, page 5 of 5]
+
+Your specialist in innovating humidity & temperature sensors
   Relative humidity strongly depend on temperature, that is why we use temperature compensation technology to
 ensure accurate measurement of RH. But it's still be much better to keep the sensor at same temperature when
 sensing.
@@ -145,5 +153,3 @@ recommended.
   * Avoid using the sensor under dew condition.
   * Don't use this product in safety or emergency stop devices or any other occasion that failure of AM2303 may
 cause personal injury.
-
----
