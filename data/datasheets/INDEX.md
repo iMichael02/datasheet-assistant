@@ -92,3 +92,20 @@ Values were taken from the datasheet text and checked against it on 2026-12-03 (
 - **TMP006:** only the user guide is available, so electrical specs are not in the corpus.
 - **SLHT5:** a short machine-translated document. Many details point to Sensirion datasheets
   that are not in the corpus.
+
+## 5. Buses and I²C addresses (which sensors can share a bus)
+
+Which sensors can be used on the same I²C bus? Two devices can share an I²C bus only if their
+7-bit addresses differ. Addresses are from the datasheets (see section 3).
+
+| Sensor | I²C address (7-bit) | Set by | Can share an I²C bus with |
+|---|---|---|---|
+| HTU21D(F) | 0x40 | fixed | BMP180, BMP280, MPL3115A2; HDC1008 only if its ADR0/ADR1 pins select 0x41–0x43 |
+| HDC1008 | 0x40–0x43 | ADR0/ADR1 pins (0x40 when both are GND) | BMP180, BMP280, MPL3115A2; HTU21D only at 0x41–0x43 |
+| BMP180 | 0x77 | fixed | HTU21D, HDC1008, MPL3115A2; BMP280 only with BMP280 SDO to GND (0x76) |
+| BMP280 | 0x76 (SDO to GND) or 0x77 (SDO to VDDIO) | SDO pin | HTU21D, HDC1008, MPL3115A2; BMP180 only at 0x76 |
+| MPL3115A2 | 0x60 | fixed | HTU21D, HDC1008, BMP180, BMP280 |
+
+Parts that are **not** on I²C: DS18B20 (Dallas 1-Wire), AM2302/DHT22 and AM2303 (Aosong
+single-wire bus), MAX31855 (SPI, read-only), SLHT5 (2-wire serial DATA + SCK). The TMP006
+address is not in the corpus (only its user guide is available).
