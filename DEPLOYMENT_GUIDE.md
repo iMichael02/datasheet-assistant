@@ -126,7 +126,7 @@ docker version            # Client and Server both answer, no error
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   └── server.py
-├── owui-tools/               # Open WebUI tool code (steps 8, 10)
+├── owui-tools/               # Open WebUI tool code (step 9)
 ├── eval/                     # question set + results (step 12)
 └── n8n/workflows/            # exported workflow JSON (step 10)
 ```
@@ -740,6 +740,26 @@ upload again (8.2).
 > **Never mix embedding models.** If you change the embedding model, reindex everything:
 > vectors from two models can't be compared, and retrieval silently returns nonsense.
 
+**One more switch, on another page:** **Admin Panel → Settings → Interface → Tasks →
+Retrieval Query Generation: off**, then **Save**. (The *Interface* tab in your personal
+Settings is a different page and doesn't have it. If your version has no switch, set
+`ENABLE_RETRIEVAL_QUERY_GENERATION=false` in the `open-webui` environment of
+`docker-compose.yml`; a value already saved in the database can override it.)
+
+This does **not** turn off RAG. It only removes the step before the search:
+
+| Step | Query generation on | Query generation off (config A) |
+|---|---|---|
+| 1. Search queries | The task model rewrites the message into 1–3 queries, **or decides no search is needed** | The message itself is the query |
+| 2. Retrieve | Hybrid search in the collection | same |
+| 3. Prompt | RAG template + chunks + question | same |
+| 4. Answer | from the chunks | same |
+
+With it on, the task model sometimes skipped the search: R7 was then answered from training
+data, with no references and without the RAG template (8.4). With it off, every question is
+searched. The cost: follow-ups such as "And its accuracy?" are searched as written, so they
+should name the part again. Config H (8.6) measures this trade-off.
+
 ### 8.2 Create the Knowledge collection and upload the files
 
 **Workspace → Knowledge → +** → name `Industrial Datasheets`, description "EPF sensor
@@ -811,25 +831,84 @@ model problem, while a wrong chunk is a retrieval problem. All expected answers 
 | R3 | What supply voltage does the DHT22 need? | 3.3–5.5 V DC (p. 1); p. 5 table: max 6 V | alias DHT22 → AM2302, `rag_text` file |
 | R4 | What is the MAX31855 conversion time? | typ 70 ms, max 100 ms (p. 4) | `rag_text` file, fixed symbols |
 | R5 | What is the bandwidth of the Rigol DS1052E? | 50 MHz (datasheet p. 3) | instrument docs, model variants |
-| R6 | Which sensors can I use on the same I²C bus as an HTU21D? | HTU21D is 0x40, so HDC1008 clashes at ADR0 = ADR1 = GND | multi-document, `INDEX.md` |
+| R6 | Which sensors can I use on the same I²C bus as an HTU21D? | HTU21D is 0x40: BMP180 (0x77), BMP280 (0x76/0x77) and MPL3115A2 (0x60) can share the bus; HDC1008 only at 0x41–0x43 (clashes at ADR0 = ADR1 = GND) | multi-document, `INDEX.md` §5 |
 | R7 | What is the supply voltage of the TMP006? | "Not found in the available datasheets" (only the user guide is in the corpus) | refusal instead of guessing |
 
 Record, for each question, whether the right document was retrieved and whether the answer
 was correct and cited. These rows are the "RAG" configuration in step 12.
 
+**Observed results for R4–R7 (keep them in the report):** for R4 and R5, with Top K 10, the right chunks
+are retrieved for both questions, yet `datasheet-bot` (llama3.2:3b) answers wrong, while
+*Datasheet Assistant (GPU)* (`gemma4:26b`) answers correctly from the same chunks.
+
+- **R4:** the MAX31855 page 4 chunk (`tCONV … 70 100 ms`) is cited, but the 3B model quotes
+  the BMP280 "Table 13: measurement time" values (5.5–37.5 ms) and the HDC1008 "wait for DRDYn"
+  sentence. Among ~10 timing tables from different parts, it cannot tell which source names
+  the asked part.
+- **R5:** the Rigol datasheet is cited (second in the list; the order doesn't matter, all cited
+  chunks are in the prompt), but the 3B model answers 100 MHz. Every source lists 100 MHz first
+  ("100MHz maximum bandwidth" on p. 1, "100MHz (DS1102E) 50MHz (DS1052E)" on p. 4), and the
+  model takes the first number instead of the one for the DS1052E.
+- **R6 (before `INDEX.md` §5 existed):** the 3B model found nothing and the GPU model answered
+  only "any I²C sensor whose address is not 0x40". The addresses were spread over separate
+  datasheets and one sentence in the pitfalls list, which ranked far down in vector search (246th in a local test).
+  `INDEX.md` now has a §5 table of every I²C address with "can share a bus with" columns; in a
+  local test that chunk ranks 1st in both vector and keyword search. Re-upload `INDEX.md` and
+  re-run R6.
+- **R7 (default RAG template):** both models invented a value instead of refusing. The 3B model
+  said "3.3 V" and Open WebUI listed the TMP006 user guide as its source. That list shows what
+  was *retrieved*, not proof: the user guide has no supply voltage at all. The GPU model gave a
+  range from its training data with no source. The default template allows this ("answer from
+  your own knowledge if you can"). Re-run R7 with the strict template (8.5); a correct answer is
+  exactly "Not found in the available datasheets."
+- **R7 (strict template):** still no change at first. The GPU answer had no references because
+  Retrieval Query Generation was on and the task model decided no search was needed, so no
+  chunks and no template reached the model. With **Retrieval Query Generation off** (8.1), the
+  GPU model searches, cites the TMP006 user guide and refuses: **correct**.
+
+For R4 and R5, retrieval works and the failures are the small model's: count them as
+**retrieved, answer wrong** for the CPU model and **correct** for the GPU model. R7 is a
+**hallucination** for both models with query generation on; with it off, the GPU model refuses correctly. R6 was a
+corpus gap: the only chunk with the clash (the pitfalls list) was most likely not retrieved.
+Count the first run as **not retrieved** for both models. The fixes to compare
+(stricter template, reranker, Top K Reranker 5) are in 8.5 and 8.7.
+
 ### 8.5 Optional: a stricter RAG template
 
-The default template already asks the model to cite sources. For datasheets, also require
-values with units and conditions. In **Documents → RAG Template**, add these lines to the
-default text (keep its `{{CONTEXT}}` placeholder unchanged):
+The default template already asks the model to cite sources, but it also says *"If the sources
+don't contain the answer, say so, then answer from your own knowledge if you can."* That
+contradicts the "Not found" rule of the system prompt (step 7) and invites guesses such as
+quoting another part's table (R4) or the wrong model variant (R5).
+
+In **Admin Panel → Settings → Documents → RAG Template**, replace the whole field with:
 
 ```
+Answer the user's message using the sources inside <context> below. They were retrieved automatically for this conversation and may be incomplete or irrelevant.
+
+Cite a source directly after each statement it supports, using its id in square brackets: "The warranty covers parts for two years [1]." For several sources, write [1][2]. Use only ids that appear in the context. A <source> tag with nothing inside it labels the material just above it.
+
+Rules for datasheet answers:
 - Quote every value with its unit and its test conditions (supply voltage, temperature, min/typ/max).
 - Name the document (and page if visible) each value comes from.
-- If the context does not contain the answer, reply exactly: "Not found in the available datasheets."
+- Use a value only if its source document is about the part asked for; ignore tables from other parts.
+- When a value is listed per model variant (e.g. "100MHz (DS1102E) 50MHz (DS1052E)"), give only the value for the exact model asked.
+- If the context does not contain the answer, reply exactly: "Not found in the available datasheets." Do not answer from your own knowledge.
+
+If the context is unrelated to the message, ignore it. Reply in the user's language, and don't reproduce the <context> or <source> tags.
+
+<context>
+{{CONTEXT}}
+</context>
 ```
 
-Re-run 8.4 and compare. Count this as its own configuration, because it changes the prompt.
+Changes from the default: the "Rules for datasheet answers" block is new, and the "answer from
+your own knowledge" sentence is replaced by the last rule. `{{CONTEXT}}` and the citation
+instructions are unchanged. To undo, clear the field and save: Open WebUI falls back to its
+default template.
+
+The template is global, so it applies to every model, CPU and GPU. Re-run R1–R7 in new chats
+(R7 checks that the refusal still works) and record the runs as their own configuration,
+"A + strict template", because it changes the prompt.
 
 ### 8.6 Experiment with the parameters (for the report)
 
@@ -844,6 +923,19 @@ Change **one parameter at a time**, reindex if needed, and re-run R1–R7:
 | E | Content Extraction = **Apache Tika** | Does another extractor change the table text? |
 | F | Top K Reranker 3 / 5 (Top K 5) | Fewer chunks in the prompt: less noise, but are keyword matches lost? |
 | G | Full Text Threshold 50000 (the default) | Whole short datasheets vs chunks: accuracy, latency and context overflow on the local model, compared with `gemma4:26b` |
+| H | Retrieval Query Generation **on** (8.1) | Query rewriting: does it skip searches (R7) or fix follow-ups? Add the two-turn test below |
+
+**Two-turn test for config H** (one chat, two messages, run with the switch on and off):
+
+| Turn | Message | Expected |
+|---|---|---|
+| 1 | What is the supply voltage of the BMP280? | VDD 1.71–3.6 V, VDDIO 1.2–3.6 V (p. 7) |
+| 2 | And its absolute pressure accuracy? | typ ±1.0 hPa (0…65 °C), ±1.7 hPa (−20…0 °C); the BMP280 chunk must be cited |
+
+With the switch off, turn 2 is searched as "And its absolute pressure accuracy?", so other
+sensors' accuracy tables can come back. With it on, the rewriter should search for
+"BMP280 absolute pressure accuracy". Record for both: was the search skipped, which chunks
+were cited, was the answer right.
 
 For **config E**, add a Tika container to `docker-compose.yml`. The plain image is enough,
 since there are no scanned pages. Check free disk space first (`df -h /`), because images are
@@ -872,25 +964,187 @@ needs several GB of disk. Skip it unless you have enlarged the VM disk (Proxmox 
 | Answers quote the Rigol user guide for unrelated questions | The 166-page guide dominates the vector space. Lower Top K Reranker, add the reranker (config D), or put the user guide in a separate collection |
 | Retrieval got worse after changing settings | Files not reindexed, or the embedding model changed without a reindex (8.1) |
 | A value that is in a `rag_text` file returns "Not found" (e.g. R4) | Old copies without page headers in the collection: replace them (8.2). Then check the "Searching knowledge for …" status: if the task model rewrote the question, turn off **Admin → Settings → Interface → Retrieval Query Generation**. Check that the cited chunks contain the value; if they do, set **num_ctx 8192** explicitly on the model |
+| Right chunk cited, but the answer quotes another part's table (e.g. R4 gives BMP280 measurement times) | Model capacity: a 3B model mixes up chunks from different parts. Use the GPU model, or reduce distractors: reranker (config D), Top K Reranker 5, stricter template (8.5); compare them on R1–R7 |
+| Answer has no references and ignores the "Not found" rule (e.g. R7 on the GPU model) | No retrieval ran, so the RAG template wasn't used: turn off **Retrieval Query Generation** (8.1) and check the knowledge is attached to the model (8.3) |
 | Model replies with JSON function calls | Function Calling is still *Default*/native: set **Legacy** on the model (6.6) |
 
 ## 9. Open WebUI Tools (Lab 4, Exercise 2)
 
-Go to **Workspace → Tools → +** and create a small Python tool, for example
-`owui-tools/engineering_calc.py`, with these deterministic functions:
+The system prompt (step 7, rule 4) says "Never compute numbers mentally: use the calculation
+tool when it is available". This step provides that tool. An Open WebUI **Tool** is a Python
+class that runs **inside the `open-webui` container**. Open WebUI reads each method's type
+hints and docstring, turns them into a tool description for the model, and runs the method
+when the model asks for it. This is the Lab 2 lesson in practice: let code calculate, let the
+LLM explain.
 
-- `convert_units(value, from_unit, to_unit)`: °C/°F/K, hPa/Pa/mmHg, mV/V.
-- `pressure_to_altitude(pressure_hpa, sea_level_hpa=1013.25)`: the BMP180/280 formula.
-- `dew_point(temp_c, rh)`: useful for the humidity sensors.
-- `thermocouple_resolution(...)` or similar for the MAX31855.
+Tool vs MCP (step 10): a Tool lives in Open WebUI and only Open WebUI can use it. An MCP server
+is a separate service that any MCP host (Open WebUI, n8n, Claude…) can reuse.
 
-Also look at 2–3 community tools (<https://docs.openwebui.com/features/plugin/tools/>), such as
-a calculator or a web scraper for manufacturer pages. Enable the tool on the Datasheet Assistant
-model. Choose **Function Calling** per model (see 6.6): **Default = Native** for models that
-return real tool calls (try `qwen2.5:3b`, `gemma4:26b`), and **Legacy** for `llama3.2:3b` if it
-prints JSON instead of running the tool. Ask "Convert 25 °C to °F" and check that the tool
-actually runs (the answer shows a tool-call trace). This answers the Lab 2 lesson: let code
-calculate and let the LLM explain.
+### 9.1 The tool: `owui-tools/engineering_calc.py`
+
+The file is in the repository. Each formula comes from a datasheet in the corpus, so the
+results can be checked against the documents:
+
+| Method | What it does | Source |
+|---|---|---|
+| `convert_units(value, from_unit, to_unit)` | °C/°F/K; Pa/hPa/mbar/kPa/bar/atm/mmHg/torr/psi/inHg; V/mV/µV; A/mA/µA/nA. Refuses mixed quantities (V → hPa) | standard factors |
+| `pressure_to_altitude(pressure_hpa, sea_level_hpa=0)` | `44330 × (1 − (p/p0)^(1/5.255))`; `0` = the Valve default 1013.25 hPa | BMP180 §3.6 (p. 16) |
+| `sea_level_pressure(pressure_hpa, altitude_m)` | `p0 = p / (1 − h/44330)^5.255` | BMP180 §3.7 (p. 17) |
+| `dew_point(temp_c, rh_percent)` | Partial pressure and dew point formulas, A = 8.1332, B = 1762.39, C = 235.66 | HTU21D(F) p. 16 |
+| `decode_max31855(raw_frame)` | Splits a 32-bit SPI frame: thermocouple D[31:18] (14-bit signed × 0.25 °C), fault D16, internal D[15:4] (12-bit signed × 0.0625 °C), SCV/SCG/OC (D2/D1/D0) | MAX31855 p. 10, Tables 2–5 |
+
+Its structure follows the Open WebUI tool format:
+
+```python
+"""
+title: Datasheet Engineering Calculator
+version: 0.1.0
+description: Deterministic calculations from the datasheet formulas ...
+"""
+from pydantic import BaseModel, Field
+
+class Tools:
+    class Valves(BaseModel):            # admin settings, editable in the UI (gear icon)
+        SEA_LEVEL_HPA: float = Field(default=1013.25, description="Default p0 in hPa")
+        DECIMALS: int = Field(default=2, description="Decimals in the results")
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    def dew_point(self, temp_c: float, rh_percent: float) -> str:
+        """
+        Dew point temperature from air temperature and relative humidity, with the HTU21D(F)
+        datasheet formula (p. 16, constants A = 8.1332, B = 1762.39, C = 235.66).
+        :param temp_c: Air temperature in °C.
+        :param rh_percent: Relative humidity in %RH (0-100).
+        :return: The dew point in °C.
+        """
+        ...
+```
+
+Rules that make a tool usable by a small model:
+- **Type hints on every parameter** (`float`, `str`, `int`). Open WebUI builds the JSON schema
+  from them; without them the model gets no usable argument types.
+- **The docstring is the prompt.** The first lines say *when* to use the method; the
+  `:param` lines say which unit each argument is in. Vague docstrings mean wrong arguments.
+- **Return a short string with the unit and the source** ("… °C (HTU21D(F) datasheet
+  p. 16)"), so the model can quote it and cite it.
+- **Return an error string instead of raising** ("Error: relative humidity must be between
+  0 and 100 %RH"). The model reads it and can correct itself.
+- Methods starting with `_` are helpers and are not shown to the model.
+
+**Test it before pasting it** (on any machine with Python 3 and `pydantic`, e.g. inside the
+container):
+
+```bash
+cd ~/datasheet-assistant
+docker cp owui-tools/engineering_calc.py open-webui:/tmp/engineering_calc.py
+docker exec -w /tmp open-webui python3 -c "
+from engineering_calc import Tools; t = Tools()
+print(t.convert_units(25, 'C', 'F'))
+print(t.pressure_to_altitude(950))
+print(t.dew_point(25, 60))
+print(t.decode_max31855('0x01901900'))"
+```
+
+Expected: `77.0 F`, `540.42 m`, `16.72 °C`, and `thermocouple = 25.0 °C, internal (cold
+junction) = 25.0 °C, fault bit D16 = 0` (the +25 °C rows of the MAX31855 Tables 4 and 5).
+
+### 9.2 Install it in Open WebUI
+
+1. Open the file in a browser on your laptop: GitHub → `owui-tools/engineering_calc.py` →
+   **Raw**, and copy everything. (From the VM, `cat owui-tools/engineering_calc.py` and copy
+   through the Guacamole clipboard also works.)
+2. **Workspace → Tools → +** (*Create*). Paste the code over the template.
+3. Name: `Datasheet Engineering Calculator`, ID: `engineering_calc`, description from the
+   docstring. Click **Save**. Open WebUI imports the file now: a syntax or import error shows
+   up here.
+4. Optional: the **gear icon** (Valves) next to the tool sets `SEA_LEVEL_HPA` (today's local
+   QNH for a better altitude) and `DECIMALS`.
+
+> **Security:** a tool runs arbitrary Python with the rights of the `open-webui` container
+> (network, files, environment variables such as API keys). Only admins can create tools.
+> Read the code of any community tool before saving it, and leave access **Private**.
+
+### 9.3 Enable it on the models
+
+**Workspace → Models → edit → Tools:** tick **Datasheet Engineering Calculator**, then
+**Save**. Do it on *Datasheet Assistant* and *Datasheet Assistant (GPU)*. Keep everything else
+from 8.3: knowledge attached, the **Builtin Tools** switch off, so only your tool is sent.
+
+Then choose **Function Calling** in Advanced Params, per model (background in 6.6):
+
+| Model | Try first | If it fails |
+|---|---|---|
+| `gemma4:26b` (GPU) | **Native** (Default) | Legacy, if the server answers "does not support tools" |
+| `qwen2.5:3b` | **Native** | Legacy |
+| `datasheet-bot` / `llama3.2:3b` | **Legacy** (it printed JSON in native mode, 6.6) | try Native once with only this tool enabled, and record the result |
+
+- **Native:** the model itself returns a tool call; Open WebUI runs it and sends the result
+  back. One call per step, several in a row if needed (look up a value, then convert it).
+- **Legacy:** before answering, Open WebUI asks the model in a separate prompt whether a tool
+  is needed and with which arguments, runs it, and adds the result to the context. Slower, but
+  works with models that can't produce tool calls.
+
+### 9.4 Test the tool
+
+New chat for every question. Expand the **tool trace** (native mode: a collapsible tool-call block above the
+answer; legacy mode: the tool result appears among the sources) and check that the tool **actually
+ran** with the right arguments. An answer with the right number but no trace was computed by
+the model, which is exactly what this step should prevent.
+
+| # | Question | Expected tool call | Expected answer |
+|---|---|---|---|
+| T1 | Convert 25 °C to °F | `convert_units(25, "C", "F")` | 77 °F |
+| T2 | My BMP280 reads 950 hPa. What is my altitude? | `pressure_to_altitude(950)` | ≈ 540 m (p0 = 1013.25 hPa) |
+| T3 | My sensor reads 950 hPa at 540 m. What is the sea-level pressure? | `sea_level_pressure(950, 540)` | ≈ 1013.2 hPa |
+| T4 | The HTU21D reads 25 °C and 60 %RH. What is the dew point? | `dew_point(25, 60)` | ≈ 16.7 °C |
+| T5 | Decode the MAX31855 frame 0x01901900 | `decode_max31855("0x01901900")` | thermocouple 25.0 °C, internal 25.0 °C, no fault |
+| T6 | Decode the MAX31855 frame 0x64016491 | `decode_max31855("0x64016491")` | OC fault (open thermocouple): the temperature is not valid |
+| T7 | What is the BMP280 maximum pressure in psi? | RAG finds 1100 hPa, then `convert_units(1100, "hPa", "psi")` | ≈ 15.95 psi, citing the BMP280 datasheet |
+| T8 | What is the BMP280 I²C address? | **no** tool call | 0x76 / 0x77 from RAG (R-style question) |
+
+T7 needs RAG **and** the tool in the same answer; T8 checks that the tool isn't called for
+nothing. Run T1–T8 once more **with the tool disabled** in the chat (the **+**/tools menu
+below the input box) to see what the model computes on its own. Small models often get T2–T4
+wrong by mental arithmetic.
+
+For the report, record per model and mode: tool called (yes/no), arguments correct, answer
+correct, time. Example layout:
+
+| Model / mode | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | Without tool: T2–T4 correct |
+|---|---|---|---|---|---|---|---|---|---|
+| gemma4:26b / Native | | | | | | | | | |
+| qwen2.5:3b / Native | | | | | | | | | |
+| datasheet-bot / Legacy | | | | | | | | | |
+
+### 9.5 Community tools (Lab 4: "try 2-3 of them")
+
+Browse <https://openwebui.com/tools> (linked from <https://docs.openwebui.com/features/plugin/tools/>)
+and pick 2–3 that fit a datasheet assistant. Useful kinds:
+- a **calculator / expression evaluator**: compare it with your own tool on T1–T4;
+- a **web page / URL reader**: fetch a manufacturer page for a part that isn't in the
+  corpus (e.g. the TMP006 datasheet, R7). Note in the report that answers then no longer
+  come only from your documents;
+- a **Wikipedia / search** tool, for background questions (what is a thermocouple type K?).
+
+To install one: open it on the site → **Get** → enter your Open WebUI URL, or copy its code
+into **Workspace → Tools → +**. **Read the code first** (see the security note in 9.2): check
+which URLs it calls and whether it needs an API key in its Valves. Enable it per model like
+your own tool, and record for each: what it does, which test question used it, and whether it
+helped or added noise.
+
+### 9.6 Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Save fails with an import or syntax error | Pasted only part of the file, or a non-Python character. Copy from **Raw** on GitHub |
+| The tool isn't in the model's Tools list | Not saved, or saved under another user with access **Private** |
+| The model answers without calling the tool | Tool not ticked on the model or switched off in the chat; or the model decided not to (common in Legacy with 3B models). Ask more directly ("use the calculator to …") and record it |
+| Raw JSON instead of a result | Native mode with a model that can't produce tool calls: Legacy (6.6) |
+| Tool called with wrong units (e.g. 95 for 950 hPa, or kPa as hPa) | Model error. The docstrings state the units; MPL3115A2 values are in kPa, so the model must convert first. Record it as a tool-argument error |
+| "does not support tools" from the GPU server | The model has no `tools` capability there: Legacy for that model |
+| Altitude off by tens of metres | p0 is 1013.25 hPa by default. Set the local sea-level pressure in the Valves or in the question |
 
 ## 10. MCP server for structured datasheet access (Lab 4, Exercises 3–7)
 
