@@ -5,7 +5,8 @@ version: 1.0.0
 description: Read-only bridge (MCP client) to the project's datasheet-mcp server.
 """
 # Same structure and security checks as the Lab 4 bridge (notebook step 7); only the four
-# tool methods at the bottom differ. The host supplies mcp (SDK v1, tested with 1.27.2) and
+# tool methods at the bottom differ, and it accepts both the 3-value (SDK 1.27.2) and the 2-value
+# (newer SDK) form of streamable_http_client. The host supplies mcp and
 # httpx; there is deliberately no "requirements:" line, so saving the tool doesn't pip-install
 # anything into Open WebUI.
 import json
@@ -39,7 +40,9 @@ class Tools:
                 headers={'Authorization': 'Bearer ' + token}, timeout=60,
                 follow_redirects=False,
             ) as http:
-                async with streamable_http_client(self.valves.MCP_URL, http_client=http) as (read, write, _):
+                # SDK 1.27.2 yields (read, write, get_session_id); newer releases yield (read, write).
+                async with streamable_http_client(self.valves.MCP_URL, http_client=http) as streams:
+                    read, write = streams[0], streams[1]
                     async with ClientSession(read, write) as session:
                         await session.initialize()
                         result = await session.call_tool(name, arguments)

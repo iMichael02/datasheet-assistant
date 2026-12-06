@@ -1418,8 +1418,11 @@ source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
    ```bash
    docker exec open-webui python -c "import importlib.metadata as m; print(m.version('mcp')); from mcp.client.streamable_http import streamable_http_client"
    ```
-   A version such as `1.27.x` and no error = OK. `ModuleNotFoundError` or `ImportError`: use
-   native MCP only and note it; don't install or downgrade packages in the container.
+   A version and no error = OK. The version can be newer than the lab's 1.27.2: newer SDKs
+   return 2 values from `streamable_http_client` instead of 3, which breaks the lab's
+   `as (read, write, _)` line with "not enough values to unpack". The project bridge accepts
+   both. `ModuleNotFoundError` or `ImportError`: use native MCP only and note it; don't install
+   or downgrade packages in the container.
 2. **Get your Open WebUI user ID** (for `OWNER_ID`). Read it from the database, read-only:
    ```bash
    docker exec open-webui python -c "import sqlite3; c = sqlite3.connect('file:/app/backend/data/webui.db?mode=ro', uri=True); print(c.execute('select id, email, role from user').fetchall())"
@@ -1448,7 +1451,7 @@ source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
 |---|---|
 | `This tool is restricted to its configured owner.` | `OWNER_ID` empty or not your ID (step 2) |
 | `Set your MCP_API_KEY in this tool's user valves.` | User Valve not saved (step 6) |
-| `MCP connection failed. …` | Wrong URL or key. Check with the `curl` tests above, and `docker compose logs --tail 30 datasheet-mcp` |
+| `MCP connection failed. …` | Catch-all: the bridge hides the real error. Wrong URL or key, network, or an old copy of the bridge with the lab's 3-value unpacking. Check with the `curl` tests above and `docker compose logs --tail 30 datasheet-mcp`, then re-paste the current bridge |
 | `The MCP tool failed. …` | The server ran the tool and it raised an error: see the server log |
 
 Don't enable the bridge and the native MCP connection in the same chat: the model would see
