@@ -1401,12 +1401,59 @@ source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
 
 - **Native MCP (recommended):** go to **Admin Settings → Integrations → External Tool Servers → +**. Set type **MCP Streamable HTTP**, URL `http://datasheet-mcp:8000/mcp`, Bearer auth with
   `MCP_API_KEY`, and ID `datasheets`.
-- **Python bridge (lab comparison):** import the lab's `openwebui_tool.py`, then set the Valves
-  `MCP_URL` and `MCP_API_KEY`.
+- **Python bridge (lab comparison, Lab 4 Exercise 5):** the lab's `openwebui_tool.py` only
+  calls the lab's tools (`list_my_chats`, `my_token_usage`), so it can't talk to this server
+  as is. Use `owui-tools/datasheet_mcp_bridge.py`: the same code and security checks (owner
+  check on `__user__`, personal key in User Valves, no raw errors forwarded), with methods for
+  `list_components`, `search_datasheet`, `get_spec` and `compare_sensors`. It has no
+  `requirements:` line, so saving it doesn't pip-install anything into Open WebUI. See 10.1.
 - In a chat, expand the tool trace to prove the answer came from a real tool call. Take
   screenshots of the schema discovery, a 401 with a wrong key, and a successful call.
 - Optional: also add Microsoft Learn MCP (`https://learn.microsoft.com/api/mcp`, Auth None) to
   show that you can reuse an existing server.
+
+### 10.1 Install the Python bridge and set its Valves
+
+1. **Check that Open WebUI has the MCP SDK v1** (the bridge imports it from the host):
+   ```bash
+   docker exec open-webui python -c "import importlib.metadata as m; print(m.version('mcp')); from mcp.client.streamable_http import streamable_http_client"
+   ```
+   A version such as `1.27.x` and no error = OK. `ModuleNotFoundError` or `ImportError`: use
+   native MCP only and note it; don't install or downgrade packages in the container.
+2. **Get your Open WebUI user ID** (for `OWNER_ID`). Read it from the database, read-only:
+   ```bash
+   docker exec open-webui python -c "import sqlite3; c = sqlite3.connect('file:/app/backend/data/webui.db?mode=ro', uri=True); print(c.execute('select id, email, role from user').fetchall())"
+   ```
+   Copy the `id` next to your e-mail (a UUID such as `3f2a…`).
+3. **Get the MCP key:** `grep '^MCP_API_KEY=' ~/datasheet-assistant/.env`. This is the
+   key of the MCP server, never the Open WebUI API key or the GPU key.
+4. **Import:** open GitHub → `owui-tools/datasheet_mcp_bridge.py` → **Raw**, copy it all,
+   then **Workspace → Tools → +**, paste over the template, name it *Datasheets through MCP*,
+   ID `datasheet_mcp_bridge`, **Save**. Keep its access **Private**.
+5. **Admin Valves:** in **Workspace → Tools**, click the **gear icon** of the tool:
+   - `MCP_URL` = `http://datasheet-mcp:8000/mcp` (the Docker service name, as reached from the
+     `open-webui` container; it is in `MCP_ALLOWED_HOSTS`, otherwise the server answers 421)
+   - `OWNER_ID` = the ID from step 2
+
+   **Save**.
+6. **User Valves (your key):** open a new chat, open the tools menu under the message box
+   (**+** or the tools icon), switch **Datasheets through MCP** on, and click its **gear
+   icon** to open the User Valves. Paste the key from step 3 into `MCP_API_KEY` and save.
+   (Depending on the version, User Valves are also under **Settings → Tools**.)
+7. **Test** with a tool-calling model and Function Calling **Native** (e.g. `gemma4:26b`, see
+   9.3): *"Use get_spec to give the MAX31855 conversion time."* The tool trace must show a
+   `get_spec` call returning typ 70 ms / max 100 ms, `sensors/Maxim_MAX31855_thermocouple_datasheet.pdf`, page 4.
+
+| Answer / trace shows | Meaning |
+|---|---|
+| `This tool is restricted to its configured owner.` | `OWNER_ID` empty or not your ID (step 2) |
+| `Set your MCP_API_KEY in this tool's user valves.` | User Valve not saved (step 6) |
+| `MCP connection failed. …` | Wrong URL or key. Check with the `curl` tests above, and `docker compose logs --tail 30 datasheet-mcp` |
+| `The MCP tool failed. …` | The server ran the tool and it raised an error: see the server log |
+
+Don't enable the bridge and the native MCP connection in the same chat: the model would see
+every tool twice. For the comparison (Lab 4), ask the same question once with each and compare
+the traces and numbers.
 
 ## 11. n8n troubleshooting agent (Lab 5)
 
