@@ -1451,7 +1451,7 @@ source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
 |---|---|
 | `This tool is restricted to its configured owner.` | `OWNER_ID` empty or not your ID (step 2) |
 | `Set your MCP_API_KEY in this tool's user valves.` | User Valve not saved (step 6) |
-| `MCP connection failed. …` | Catch-all: the bridge hides the real error. Wrong URL or key, network, or an old copy of the bridge with the lab's 3-value unpacking. Check with the `curl` tests above and `docker compose logs --tail 30 datasheet-mcp`, then re-paste the current bridge |
+| `MCP connection failed. …` | Catch-all: the model only gets this message, but the bridge writes the full error to the Open WebUI log: `docker logs open-webui 2>&1 \| grep -A40 datasheet_mcp_bridge \| tail -60`. Common causes: wrong URL or key, network, or an old copy of the bridge with the lab's 3-value unpacking. Also check `docker compose logs --tail 30 datasheet-mcp` |
 | `The MCP tool failed. …` | The server ran the tool and it raised an error: see the server log |
 
 Don't enable the bridge and the native MCP connection in the same chat: the model would see

@@ -1,7 +1,7 @@
 """
 title: Datasheets through MCP
 author: datasheet-assistant project (EPF), adapted from the Lab 4 openwebui_tool.py
-version: 1.0.0
+version: 1.0.1
 description: Read-only bridge (MCP client) to the project's datasheet-mcp server.
 """
 # Same structure and security checks as the Lab 4 bridge (notebook step 7); only the four
@@ -10,6 +10,8 @@ description: Read-only bridge (MCP client) to the project's datasheet-mcp server
 # httpx; there is deliberately no "requirements:" line, so saving the tool doesn't pip-install
 # anything into Open WebUI.
 import json
+import sys
+import traceback
 import httpx
 from pydantic import BaseModel, Field
 from mcp import ClientSession
@@ -52,7 +54,11 @@ class Tools:
                 return json.dumps(result.structuredContent, ensure_ascii=False)
             return '\n'.join(item.text for item in result.content if item.type == 'text')
         except Exception:
-            # Do not forward raw HTTP exceptions, tokens or chat payloads to the LLM.
+            # Do not forward raw HTTP exceptions, tokens or chat payloads to the LLM. The full
+            # traceback goes to the Open WebUI container log only (docker logs open-webui); it
+            # never contains the key, which is only in the request headers.
+            print(f'[datasheet_mcp_bridge] {name}({arguments}) failed:\n{traceback.format_exc()}',
+                  file=sys.stderr, flush=True)
             return json.dumps({'error': 'MCP connection failed. Check URL, network, key and server logs.'})
 
     async def list_components(self, __user__: dict = None) -> str:
