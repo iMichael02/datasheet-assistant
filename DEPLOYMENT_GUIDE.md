@@ -1418,10 +1418,12 @@ source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
    ```bash
    docker exec open-webui python -c "import importlib.metadata as m; print(m.version('mcp')); from mcp.client.streamable_http import streamable_http_client"
    ```
-   A version and no error = OK. The version can be newer than the lab's 1.27.2: newer SDKs
-   return 2 values from `streamable_http_client` instead of 3, which breaks the lab's
-   `as (read, write, _)` line with "not enough values to unpack". The project bridge accepts
-   both. `ModuleNotFoundError` or `ImportError`: use native MCP only and note it; don't install
+   A version and no error = OK. Current Open WebUI ships **MCP SDK v2** (e.g. 2.3.0), not the
+   lab's 1.27.2. v2 breaks the lab bridge in two places: `streamable_http_client` yields 2 values
+   instead of 3 ("not enough values to unpack"), and result fields are snake_case
+   (`is_error`, `structured_content`, `server_info` instead of `isError`, `structuredContent`,
+   `serverInfo`). The project bridge (v1.1.0) handles both SDK versions; the server side
+   (`mcp==1.27.2` in `mcp/requirements.txt`) doesn't need to change, the protocol is the same. `ModuleNotFoundError` or `ImportError`: use native MCP only and note it; don't install
    or downgrade packages in the container.
 2. **Get your Open WebUI user ID** (for `OWNER_ID`). Read it from the database, read-only:
    ```bash
@@ -1451,7 +1453,7 @@ source .env && docker exec open-webui curl -s http://datasheet-mcp:8000/mcp \
 |---|---|
 | `This tool is restricted to its configured owner.` | `OWNER_ID` empty or not your ID (step 2) |
 | `Set your MCP_API_KEY in this tool's user valves.` | User Valve not saved (step 6) |
-| `MCP connection failed. …` | Catch-all: the model only gets this message, but the bridge writes the full error to the Open WebUI log: `docker logs open-webui 2>&1 \| grep -A40 datasheet_mcp_bridge \| tail -60`. Common causes: wrong URL or key, network, or an old copy of the bridge with the lab's 3-value unpacking. Also check `docker compose logs --tail 30 datasheet-mcp` |
+| `MCP connection failed. …` | Catch-all: the model only gets this message. The bridge also prints the traceback to stderr, but Open WebUI may not pass it to `docker logs`. Common causes: wrong URL or key, network, or a bridge older than v1.1.0 (SDK v2 incompatibility). To see the real error, run the bridge's connection code by hand in the container (`docker exec -i open-webui python -`) with your key, and check `docker compose logs --tail 30 datasheet-mcp` |
 | `The MCP tool failed. …` | The server ran the tool and it raised an error: see the server log |
 
 Don't enable the bridge and the native MCP connection in the same chat: the model would see

@@ -1,12 +1,13 @@
 """
 title: Datasheets through MCP
 author: datasheet-assistant project (EPF), adapted from the Lab 4 openwebui_tool.py
-version: 1.0.1
+version: 1.1.0
 description: Read-only bridge (MCP client) to the project's datasheet-mcp server.
 """
 # Same structure and security checks as the Lab 4 bridge (notebook step 7); only the four
-# tool methods at the bottom differ, and it accepts both the 3-value (SDK 1.27.2) and the 2-value
-# (newer SDK) form of streamable_http_client. The host supplies mcp and
+# tool methods at the bottom differ, and it works with both MCP SDK v1 (lab: 1.27.2) and v2
+# (Open WebUI ships 2.x): streamable_http_client yields 3 values in v1 and 2 in v2, and result
+# fields are camelCase in v1 and snake_case in v2. The host supplies mcp and
 # httpx; there is deliberately no "requirements:" line, so saving the tool doesn't pip-install
 # anything into Open WebUI.
 import json
@@ -48,11 +49,19 @@ class Tools:
                     async with ClientSession(read, write) as session:
                         await session.initialize()
                         result = await session.call_tool(name, arguments)
-            if result.isError:
+            # SDK v1 uses camelCase fields (isError, structuredContent); v2 (Open WebUI ships
+            # mcp 2.x) uses snake_case (is_error, structured_content).
+            is_error = getattr(result, 'is_error', None)
+            if is_error is None:
+                is_error = getattr(result, 'isError', False)
+            structured = getattr(result, 'structured_content', None)
+            if structured is None:
+                structured = getattr(result, 'structuredContent', None)
+            if is_error:
                 return json.dumps({'error': 'The MCP tool failed. Check server configuration and logs.'})
-            if result.structuredContent is not None:
-                return json.dumps(result.structuredContent, ensure_ascii=False)
-            return '\n'.join(item.text for item in result.content if item.type == 'text')
+            if structured is not None:
+                return json.dumps(structured, ensure_ascii=False)
+            return '\n'.join(item.text for item in (result.content or []) if getattr(item, 'type', '') == 'text')
         except Exception:
             # Do not forward raw HTTP exceptions, tokens or chat payloads to the LLM. The full
             # traceback goes to the Open WebUI container log only (docker logs open-webui); it
