@@ -427,7 +427,7 @@ server {
     client_max_body_size 100M;
 
     location /n8n/ {
-        proxy_pass http://n8n:5678;
+        proxy_pass http://n8n:5678/;      # trailing slash: strips /n8n/ (n8n serves its files at /)
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
@@ -1463,6 +1463,11 @@ the traces and numbers.
 ## 11. n8n troubleshooting agent (Lab 5)
 
 1. Open `https://k2vm-XXX.mde.epf.fr/n8n/` and create the n8n owner account.
+   **Empty page?** n8n serves its files at `/` and only writes `/n8n/` into its links
+   (`N8N_PATH`). nginx must strip the prefix: `proxy_pass http://n8n:5678/;` **with** the
+   trailing slash (step 5). Check: `curl -s -o /dev/null -w "%{content_type}\n" http://localhost/n8n/assets/$(curl -s http://localhost/n8n/ | grep -o 'assets/index-[^"]*\.js' | head -1 | cut -d/ -f2)`
+   must print `text/javascript`, not `text/html`. After editing `nginx/default.conf`:
+   `docker compose restart nginx`.
 2. Build an **AI Agent** workflow:
     - **Webhook trigger** (POST) receiving `{question, component}`.
     - **AI Agent** node with an **Ollama Chat Model**. Credential URL: `http://ollama:11434`
@@ -1474,9 +1479,10 @@ the traces and numbers.
     - **Respond to Webhook** with the answer.
 3. Open the example workflow JSON from Lab 5 and reverse-engineer it. Adapt it to the datasheet
    use case.
-4. In Open WebUI, create a **Tool** that POSTs to the webhook. Inside the VM, use
-   `http://n8n:5678/n8n/webhook/<id>`. n8n may display a `localhost` URL, so rewrite it as Lab 5
-   explains.
+4. In Open WebUI, create a **Tool** that POSTs to the webhook. n8n shows the public URL
+   `https://k2vm-XXX.mde.epf.fr/n8n/webhook/<id>`. Inside the VM, call n8n directly without the
+   `/n8n` prefix (nginx strips it, n8n itself serves at `/`): `http://n8n:5678/webhook/<id>`
+   (`/webhook-test/<id>` while the workflow editor is listening for a test call).
 5. Create a custom Workspace model **"Datasheet Troubleshooter"** with this tool enabled at the
    bottom of the model settings.
 6. Export the workflow JSON to `n8n/workflows/` and remove any credentials before committing.
