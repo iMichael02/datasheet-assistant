@@ -354,6 +354,7 @@ PUBLIC_URL=https://k2vm-XXX.mde.epf.fr
 WEBUI_SECRET_KEY=<openssl rand -hex 32>
 LLM_API_KEY=<course key for locallm.mtp.epf.fr>
 MCP_API_KEY=<openssl rand -hex 32>
+N8N_WEBHOOK_KEY=<openssl rand -hex 24>   # step 11, n8n Header Auth
 ```
 
 `docker-compose.yml`:
@@ -434,6 +435,7 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_buffering off;
+        proxy_read_timeout 600s;          # agent workflows on CPU can take minutes
     }
 
     location / {
@@ -1462,30 +1464,229 @@ the traces and numbers.
 
 ## 11. n8n troubleshooting agent (Lab 5)
 
-1. Open `https://k2vm-XXX.mde.epf.fr/n8n/` and create the n8n owner account.
-   **Empty page?** n8n serves its files at `/` and only writes `/n8n/` into its links
-   (`N8N_PATH`). nginx must strip the prefix: `proxy_pass http://n8n:5678/;` **with** the
-   trailing slash (step 5). Check: `curl -s -o /dev/null -w "%{content_type}\n" http://localhost/n8n/assets/$(curl -s http://localhost/n8n/ | grep -o 'assets/index-[^"]*\.js' | head -1 | cut -d/ -f2)`
-   must print `text/javascript`, not `text/html`. After editing `nginx/default.conf`:
-   `docker compose restart nginx`.
-2. Build an **AI Agent** workflow:
-    - **Webhook trigger** (POST) receiving `{question, component}`.
-    - **AI Agent** node with an **Ollama Chat Model**. Credential URL: `http://ollama:11434`
-      (local) or `http://10.3.50.48:11434` (GPU). Use a tool-capable model such as `llama3.2`.
-    - Agent tools: **HTTP Request / MCP Client** to `http://datasheet-mcp:8000/mcp` (bearer key),
-      plus a **Code** node for calculations.
-    - Example flow: _symptom → identify component → fetch specs (MCP) → check against absolute
-      maximum ratings → return a numbered troubleshooting checklist_.
-    - **Respond to Webhook** with the answer.
-3. Open the example workflow JSON from Lab 5 and reverse-engineer it. Adapt it to the datasheet
-   use case.
-4. In Open WebUI, create a **Tool** that POSTs to the webhook. n8n shows the public URL
-   `https://k2vm-XXX.mde.epf.fr/n8n/webhook/<id>`. Inside the VM, call n8n directly without the
-   `/n8n` prefix (nginx strips it, n8n itself serves at `/`): `http://n8n:5678/webhook/<id>`
-   (`/webhook-test/<id>` while the workflow editor is listening for a test call).
-5. Create a custom Workspace model **"Datasheet Troubleshooter"** with this tool enabled at the
-   bottom of the model settings.
-6. Export the workflow JSON to `n8n/workflows/` and remove any credentials before committing.
+Steps 8–10 answer **spec questions** ("what is the BMP280 supply voltage?"). This step adds a
+**troubleshooting agent** for "it doesn't work" questions ("my DS18B20 always reads 85 °C").
+It runs as an n8n workflow: a webhook receives the problem, an AI Agent uses the MCP datasheet
+tools (step 10) to check the specs, and the answer is a numbered checklist with page
+references. Open WebUI calls it through a small tool (11.6), so users stay in the chat.
+
+```
+Open WebUI ── tool troubleshoot_hardware ──► n8n Webhook ──► AI Agent ──► Respond to Webhook
+  (model "Datasheet Troubleshooter")          (header key)     │  ├─ Ollama Chat Model
+                                                                │  ├─ MCP Client Tool → datasheet-mcp
+                                                                │  └─ Calculator
+```
+
+### 11.1 Open n8n
+
+1. Open `https://k2vm-XXX.mde.epf.fr/n8n/` and create the **owner account** (first visit only).
+2. **Empty page?** n8n serves its files at `/` and only writes `/n8n/` into its links
+   (`N8N_PATH`), so nginx must strip the prefix: `proxy_pass http://n8n:5678/;` **with** the
+   trailing slash (step 5). Check:
+   ```bash
+   js=$(curl -s http://localhost/n8n/ | grep -o 'assets/index-[^"]*\.js' | head -1)
+   curl -s -o /dev/null -w "%{content_type}\n" "http://localhost/n8n/$js"   # text/javascript, not text/html
+   ```
+   After editing `nginx/default.conf`: `docker compose restart nginx`, then reload with
+   Ctrl+Shift+R.
+3. Optional: **Settings → Usage and plan → Enter activation key** for the free community
+   license (no restart needed).
+
+**Which URL for what.** nginx strips `/n8n`, so inside the Docker network n8n lives at `/`:
+
+| From | Production webhook | Test webhook (while "Listen for test event" runs) |
+|---|---|---|
+| Browser / outside | `https://k2vm-XXX.mde.epf.fr/n8n/webhook/<path>` | `…/n8n/webhook-test/<path>` |
+| VM shell (through nginx) | `http://localhost/n8n/webhook/<path>` | `http://localhost/n8n/webhook-test/<path>` |
+| Open WebUI container | `http://n8n:5678/webhook/<path>` | `http://n8n:5678/webhook-test/<path>` |
+
+### 11.2 Credentials
+
+On a new instance, Overview shows only "Let's build your first automation" and no Credentials
+tab. The simplest way is to create each credential **from inside its node** while building the
+workflow (11.3): open the node → **Credential** dropdown → **Create new credential**. Use
+**Build a workflow** on the start screen, not "Build an agent".
+
+Secrets live in n8n credentials, not in nodes or environment variables: they are stored
+encrypted and are **not** included when you export the workflow.
+
+| Credential type | Name | Values |
+|---|---|---|
+| **Ollama** (default) | `Ollama GPU (course server)` | Base URL `https://locallm.mtp.epf.fr/ollama`, API Key = `LLM_API_KEY` from `.env` (without `Bearer `) |
+| **Ollama** (comparison) | `Ollama local` | Base URL `http://ollama:11434`, API Key **empty** (no authentication). Not `localhost`: in the n8n container that is n8n itself |
+| **Ollama** (optional) | `Ollama GPU (lab node)` | Base URL `http://10.3.50.48:11434` (Lab 5), API Key empty. List its models first: `curl -s http://10.3.50.48:11434/api/tags \| grep -o '"name": *"[^"]*"'` |
+| **Bearer Auth** | `datasheet-mcp key` | the value of `MCP_API_KEY` from `.env` (without `Bearer `) |
+| **Header Auth** | `webhook key` | Name `X-Webhook-Key`, Value = a new secret: `openssl rand -hex 24`. Also add it to `.env` as `N8N_WEBHOOK_KEY=…` for the `curl` tests |
+
+Each key has one place: `LLM_API_KEY` in the Ollama GPU credential, `MCP_API_KEY` in the Bearer
+credential, `N8N_WEBHOOK_KEY` in the Header Auth credential. If the Ollama credential test
+fails: 401/403 = wrong key or pasted with `Bearer `; 404 or HTML = `/ollama` missing from the URL.
+
+### 11.3 Build the workflow
+
+**Overview → Create workflow**, name it **Datasheet Troubleshooter**. Add the nodes in this order:
+
+**1. Webhook** (trigger)
+- HTTP Method **POST**, Path **`datasheet-troubleshoot`**
+- Authentication **Header Auth** → credential `webhook key`
+- Respond **Using 'Respond to Webhook' Node**
+
+The request body is `{"component": "DS18B20", "question": "always reads 85 °C"}`; in later nodes
+it is `$json.body.component` and `$json.body.question`.
+
+**2. AI Agent**
+- Source for Prompt: **Define below**, Prompt (expression):
+  ```
+  Component: {{ $json.body.component || 'not given' }}
+  Problem: {{ $json.body.question }}
+  ```
+- Options → **System Message**:
+  ```
+  You are DatasheetTroubleshooter, a hardware troubleshooting assistant for the sensors and
+  instruments used at EPF (BMP180, BMP280, MPL3115A2, DS18B20, MAX31855, HTU21D, HDC1008,
+  AM2302/DHT22, AM2303, SLHT5, TMP006, Rigol DS1000E).
+  1. Identify the component. If it is not given, ask for it instead of guessing.
+  2. Use the datasheet tools before answering: get_spec for supply voltage, interface,
+     i2c_address, conversion_time, temperature_range; search_datasheet for symptoms, fault bits,
+     timing and power-on values. Never state a value that no tool returned.
+  3. Compare the symptom with what the datasheet says (voltage limits, address, timing, wiring).
+  4. Answer with a numbered checklist, most likely cause first. Each step: what to check, the
+     expected value with its unit, and the source (file and page).
+  5. Mention safety limits when power or wiring is involved. If the datasheets don't cover the
+     problem, say so.
+  ```
+- Options → Max Iterations: 10 (default).
+
+**3. Ollama Chat Model** (the "Chat Model" slot under the agent)
+- Credential `Ollama GPU (course server)`, model **`gemma4:26b`** (default). It made correct
+  `get_spec` calls in step 10, and this agent has to chain several tool calls.
+- For the CPU comparison in the report: credential `Ollama local` with `qwen2.5:3b` or
+  `llama3.2:3b` (Lab 5 says it works with tools). Expect slower and less reliable runs.
+- Options → Temperature **0.1**. Context length (if shown) **8192**: tool results are long JSON.
+
+**4. MCP Client Tool** (the "Tool" slot)
+- Endpoint **`http://datasheet-mcp:8000/mcp`** (the Docker service name; it is in
+  `MCP_ALLOWED_HOSTS`, otherwise the server answers 421)
+- Server Transport **HTTP Streamable**
+- Authentication **Bearer Auth** → credential `datasheet-mcp key`
+- Tools to Include **All** (`list_components`, `search_datasheet`, `get_spec`,
+  `compare_sensors`)
+
+**5. Calculator** (second tool): unit and margin arithmetic, e.g. "5 V is how much above the 3.6 V
+maximum?". Lab 2 lesson: let code calculate.
+
+**6. Respond to Webhook** (after the AI Agent)
+- Respond With **JSON**, Response Body (expression):
+  ```
+  {{ { "answer": $json.output } }}
+  ```
+
+Click **Save**.
+
+### 11.4 Test in n8n, then publish
+
+1. **Test URL:** in the Webhook node click **Listen for test event**, then from the VM:
+   ```bash
+   cd ~/datasheet-assistant && source .env
+   curl -s -X POST http://localhost/n8n/webhook-test/datasheet-troubleshoot \
+     -H "Content-Type: application/json" -H "X-Webhook-Key: $N8N_WEBHOOK_KEY" \
+     -d '{"component": "DS18B20", "question": "My DS18B20 always reads 85 °C."}'
+   ```
+   The canvas shows each node turning green. Open the **AI Agent** node: its log lists every
+   tool call (e.g. `search_datasheet` with `"85"` or `"power-on"`) and the model's reasoning.
+2. **Publish** the workflow (top right; older n8n versions: the **Active** toggle). Only then
+   does the production URL `/webhook/…` answer. Repeat the `curl` with `/webhook/` instead of
+   `/webhook-test/`.
+3. A wrong key must fail: the same `curl` with `-H "X-Webhook-Key: wrong"` returns 403.
+
+### 11.5 Test scenarios (for the report)
+
+Expected checklist items, verified in the datasheets (`mcp/specs.json`, INDEX.md):
+
+| # | `component` / `question` | The checklist should contain |
+|---|---|---|
+| N1 | DS18B20 / "always reads 85 °C" | 85 °C is the **power-on reset value** of the temperature register (p. 4): no conversion was completed. Send Convert T and wait up to **750 ms** at 12 bits (p. 8) before reading; check the power (3.0–5.5 V, p. 19) or parasite-power wiring |
+| N2 | BMP280 / "no answer on I²C at address 0x77" | Address is **0x76 with SDO → GND, 0x77 with SDO → VDDIO** (p. 28): check SDO; VDD 1.71–3.6 V, VDDIO 1.2–3.6 V (p. 7); never 5 V |
+| N3 | HTU21D / "powered it from the Arduino 5 V pin, readings are wrong" | Supply **1.5–3.6 V** (p. 3): 5 V is above the maximum, so use 3.3 V and suspect damage; I²C address 0x40 (p. 10); clash with an HDC1008 at 0x40 (INDEX.md §5) |
+| N4 | MAX31855 / "bit D0 is set and the temperature is wrong" | D0 = **OC fault: thermocouple open** (p. 10), so the thermocouple value is invalid; check the T+/T− connections; D16 is the summary fault bit |
+| N5 | DHT22 / "every second read fails" | AM2302 = DHT22; minimum **2 s** between reads (p. 5); supply 3.3–5.5 V (p. 1) |
+| N6 | (no component) / "my sensor doesn't work" | The agent asks which component instead of guessing |
+
+Record per scenario and model: tools called, correct root cause (yes/no), page references
+correct, time (Executions list → duration).
+
+### 11.6 Connect Open WebUI (Lab 5, Exercise 4)
+
+The Lab 5 exercise reuses a tool from the previous lab and changes its URL. Here the tool is
+`owui-tools/n8n_troubleshooter.py`: one method, `troubleshoot_hardware(component, question)`,
+which POSTs to the webhook with the header key and returns `answer`. Error messages are short and
+safe (wrong key, workflow not published, n8n down, timeout).
+
+1. GitHub → `owui-tools/n8n_troubleshooter.py` → **Raw**, copy, **Workspace → Tools → +**,
+   paste, **Save** (ID `n8n_troubleshooter`, access **Private**).
+2. **Valves** (gear icon):
+   - `N8N_WEBHOOK_URL` = `http://n8n:5678/webhook/datasheet-troubleshoot` (production URL,
+     without `/n8n`; the public `https://…/n8n/webhook/…` also works but leaves and re-enters
+     the VM)
+   - `N8N_WEBHOOK_KEY` = the `N8N_WEBHOOK_KEY` value from `.env`
+   - `TIMEOUT_S` = 300 (CPU agents need minutes)
+3. Check the URL from the Open WebUI container:
+   ```bash
+   source .env && docker exec open-webui curl -s -X POST http://n8n:5678/webhook/datasheet-troubleshoot \
+     -H "Content-Type: application/json" -H "X-Webhook-Key: $N8N_WEBHOOK_KEY" \
+     -d '{"component": "BMP280", "question": "no answer on I2C at address 0x77"}'
+   ```
+
+### 11.7 Custom model "Datasheet Troubleshooter" (Lab 5, Exercise 5)
+
+**Workspace → Models → +**:
+
+| Field | Value |
+|---|---|
+| Name | **Datasheet Troubleshooter** |
+| Base model | `gemma4:26b` (GPU, Native function calling) or `qwen2.5:3b`. The model only has to call the tool once; n8n does the work |
+| System prompt | `For any hardware problem (no reading, wrong values, faults, wiring, power), call troubleshoot_hardware with the component and the user's description, then present its checklist unchanged with its page references. If the component is unknown, ask for it first.` |
+| Tools | tick **Datasheet Troubleshooter (n8n)** (at the bottom of the model settings) |
+| Knowledge | none: the agent gets its facts through MCP. Attach the collection only if you want to compare |
+| Advanced Params | Function Calling **Native** (Legacy for `llama3.2:3b`, see 6.6); temperature 0.1 |
+
+Ask N1–N6 in new chats. The trace shows the `troubleshoot_hardware` call; the n8n **Executions**
+list shows the matching run with every agent step, which is the evidence for the report.
+
+### 11.8 Lab 5 extras: example workflow and community workflows
+
+- **Exercise 3:** import the workflow JSON from Lab 5 (**Overview → ⋯ → Import from File**),
+  run it, and note what it does and which of its ideas you reused (e.g. chat trigger, memory).
+- **"Time to experiment":** try 2–3 community workflows from <https://n8n.io/workflows/>
+  (search "Ollama", "MCP", "RAG"). Ideas for this project: a chat trigger with memory for
+  multi-turn troubleshooting, or a scheduled workflow that re-runs the R1–R7 test questions
+  (step 12) and writes the answers to a file.
+
+### 11.9 Export the workflow
+
+Workflow menu **⋯ → Download** gives a JSON file. Credentials are referenced by name and ID
+only, but check before committing:
+
+```bash
+grep -i -n -E '"(apikey|api_key|token|password|value)"|Bearer |X-Webhook-Key' datasheet-troubleshooter.json
+```
+
+The only hits should be credential **names**. Save it as `n8n/workflows/datasheet-troubleshooter.json`
+and commit it. On a fresh n8n, import it and re-select the credentials in each node.
+
+### 11.10 Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Empty page at `/n8n/` | nginx doesn't strip the prefix: `proxy_pass http://n8n:5678/;` (11.1) |
+| `404` "webhook … is not registered" | Workflow not published (production URL), or "Listen for test event" not running (test URL), or `/n8n` in the URL from inside Docker |
+| `403` "Authorization data is wrong!" | `X-Webhook-Key` doesn't match the Header Auth credential |
+| `504 Gateway Time-out` on the `curl` through nginx | The agent took longer than nginx waits: `proxy_read_timeout 600s` in the `/n8n/` block (step 5), then `docker compose restart nginx` |
+| MCP Client Tool: 401 / 421 | 401: wrong key in the Bearer credential. 421: endpoint host isn't `datasheet-mcp:8000` |
+| Agent answers without calling a tool | The model doesn't support tool calls well: use `gemma4:26b` (11.3); keep the "Use the datasheet tools before answering" rule |
+| Agent loops until Max Iterations | Small model repeats the same call. Lower the number of tools (only `get_spec` + `search_datasheet`), or use the GPU model |
+| Open WebUI tool says "cannot reach n8n" | URL with `/n8n` or `https://localhost`; from the container it is `http://n8n:5678/webhook/…` |
+| The answer arrives in n8n but Open WebUI times out | Raise `TIMEOUT_S`, use a faster model |
 
 ## 12. Evaluation methodology (required by CLAUDE.md)
 
